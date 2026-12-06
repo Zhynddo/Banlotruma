@@ -60,7 +60,7 @@ try:
         pg.fill('input[placeholder^="https://"]', SB); pg.fill('input[placeholder="eyJ..."]', KEY)
         pg.click('text=Lưu và kết nối'); pg.wait_for_timeout(800)
         check('trạng thái ONLINE', pg.inner_text('.status') == 'ONLINE')
-        check('gói được cập nhật có 177 mục', '177 mục' in pg.inner_text('.screen'), pg.inner_text('.screen')[:200])
+        check('gói được cập nhật có 179 mục', '179 mục' in pg.inner_text('.screen'), pg.inner_text('.screen')[:200])
 
         print('3. Tìm online')
         go(pg, 'tra-cuu'); pg.fill('#q', 'han thu'); pg.wait_for_timeout(700)
@@ -170,7 +170,7 @@ try:
         e = api('/test/entry', {'id': 'monster.ong-tu-giu-den'})
         check('mục mới lên server', e and e['data'].get('o_dau') == 'Đền Bà Chúa Xứ', json.dumps(e, ensure_ascii=False)[:200])
         check('mục mới hiện ngay ở chi tiết', 'Ông Từ Giữ Đền' in pg.inner_text('.detail') and 'Đền Bà Chúa Xứ' in pg.inner_text('.detail'))
-        check('mục mới tìm được trên máy', pg.evaluate("document.querySelector('footer').innerText").find('178 mục') >= 0, pg.inner_text('footer'))
+        check('mục mới tìm được trên máy', pg.evaluate("document.querySelector('footer').innerText").find('180 mục') >= 0, pg.inner_text('footer'))
 
         pg.fill('#q', 'han thu'); pg.wait_for_timeout(700); pg.locator('.item').first.click(); pg.wait_for_timeout(200)
         pg.click('.detail >> text=Sửa')
@@ -428,7 +428,7 @@ try:
         check('file mẫu tải được từ app', pg.request.get(BASE + '/files/BanLoTruMa_SoPhep.xlsx').status == 200)
         pg.set_input_files('.import input[type=file]', '/tmp/bltm-sophep-sua.xlsx'); pg.wait_for_selector('.imp-res', timeout=8000)
         txt = pg.inner_text('.import')
-        check('đọc được file Excel ngay trên trình duyệt', 'sheet “Phép”' in txt and '132 phép hợp lệ' in txt, txt[:300])
+        check('đọc được file Excel ngay trên trình duyệt', 'sheet “Phép”' in txt and '134 phép hợp lệ' in txt, txt[:300])
         check('thấy phép mới', '+ 1 phép mới' in txt)
         check('báo dòng lỗi', 'Phép Thiếu Bậc' in txt and 'Bậc' in pg.inner_text('.imp-err'))
         check('cảnh báo Tính lạ', 'Tính “Linh”' in pg.inner_text('.imp-warn'))
