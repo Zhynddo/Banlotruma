@@ -25,7 +25,7 @@ const NOTE = {
   hanh_dong: 'Hành động', thi: 'Thi', gia: 'Giá', duy_tri: 'Duy trì', goc: 'Gốc D&D', muc: 'Mục luật',
   ghi_chu: 'Ghi chú', thoi_gian: 'Thời gian', loai: 'Loại', d20: 'Số d20',
 };
-const SKIP = new Set(['bac', 'tinh', 'cua', 'duoc', 'mat', 'nhap', 'hinh', 'gia', 'duy_tri', 'muc', 'd20', 'thi', 'tam', 'thoi_han', 'cach', 'kem', 'bac_cao', 'hanh_dong', 'goc', 'ghi_chu']);
+const SKIP = new Set(['yeu_cau', 'bac', 'tinh', 'cua', 'duoc', 'mat', 'nhap', 'hinh', 'gia', 'duy_tri', 'muc', 'd20', 'thi', 'tam', 'thoi_han', 'cach', 'kem', 'bac_cao', 'hanh_dong', 'goc', 'ghi_chu']);
 const label = (k) => NOTE[k] || k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const val = (v) => (Array.isArray(v) ? v.join(' + ') : v === true ? 'có' : v === false ? 'không' : String(v));
 
@@ -78,7 +78,7 @@ function SpellPage({ e }) {
   const x = spellInfo(d);
   const meta = [d.bac && 'bậc ' + d.bac, list(d.tinh).length && 'tính ' + list(d.tinh).join(' + '), d.gia != null && d.gia !== '' && d.gia + ' linh'].filter(Boolean).join(' · ');
   const stats = [
-    ['Hành động', x.hanh_dong], ['Tầm', x.tam], ['Thời hạn', [x.thoi_han, x.duy_tri && 'cần duy trì'].filter(Boolean).join(', ')],
+    ['Yêu cầu', d.yeu_cau], ['Hành động', x.hanh_dong], ['Tầm', x.tam], ['Thời hạn', [x.thoi_han, x.duy_tri && 'cần duy trì'].filter(Boolean).join(', ')],
     ['Cách trúng', x.cach], ['Kèm theo', x.kem],
   ].filter(([, v]) => v);
   const extra = [
@@ -168,7 +168,7 @@ function TextPage({ e }) {
   const x = e.type === 'spell' ? spellInfo(d) : {};
   const rows = [
     ['Loại', TYPES[e.type] || e.type], ['Bậc', d.bac], ['Tính', tinh.join(' + ')], ['Giá', d.gia != null && d.gia !== '' ? d.gia + ' linh' : ''],
-    ['Hành động', x.hanh_dong || (e.type !== 'spell' ? d.hanh_dong : '')], ['Tầm', x.tam], ['Thời hạn', [x.thoi_han, x.duy_tri && 'cần duy trì'].filter(Boolean).join(', ')],
+    ['Yêu cầu', d.yeu_cau], ['Hành động', x.hanh_dong || (e.type !== 'spell' ? d.hanh_dong : '')], ['Tầm', x.tam], ['Thời hạn', [x.thoi_han, x.duy_tri && 'cần duy trì'].filter(Boolean).join(', ')],
     ['Cách trúng', x.cach], ['Kèm theo', x.kem],
     ['Số d20', d.d20], ['Thời gian', d.thoi_gian], ['Loại đồ', d.loai],
     ...Object.entries(d).filter(([k, v]) => !SKIP.has(k) && !['thoi_gian', 'loai'].includes(k) && v !== null && v !== '' && v !== false && (typeof v !== 'object' || Array.isArray(v))).map(([k, v]) => [label(k), val(v)]),

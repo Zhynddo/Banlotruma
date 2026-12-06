@@ -15,7 +15,10 @@ export const COLUMNS = [
   { h: 'Duy trì', k: 'duy_tri' },
   { h: 'Cách trúng', k: 'cach' },
   { h: 'Kèm theo', k: 'kem' },
-  { h: 'Mô tả', k: 'body', req: true },
+  { h: 'Yêu cầu', k: 'yeu_cau' },
+  { h: 'Mô tả', k: 'body', req: true, alt: ['Mô tả 1'] },
+  { h: 'Mô tả 2', k: 'body2' },
+  { h: 'Mô tả 3', k: 'body3' },
   { h: 'Ở bậc cao hơn', k: 'bac_cao' },
   { h: 'Gốc D&D', k: 'goc' },
   { h: 'Mục luật', k: 'muc' },
@@ -24,11 +27,14 @@ export const COLUMNS = [
   { h: 'Trạng thái', k: 'status' },
   { h: 'Luật thử', k: 'nhap' },
 ];
-const DATA_KEYS = ['bac', 'tinh', 'gia', 'hanh_dong', 'tam', 'thoi_han', 'duy_tri', 'cach', 'kem', 'bac_cao', 'goc', 'muc', 'ghi_chu', 'nhap'];
+const DATA_KEYS = ['yeu_cau', 'bac', 'tinh', 'gia', 'hanh_dong', 'tam', 'thoi_han', 'duy_tri', 'cach', 'kem', 'bac_cao', 'goc', 'muc', 'ghi_chu', 'nhap'];
 const LABEL = Object.fromEntries(COLUMNS.map((c) => [c.k, c.h]));
 
 const slug = (s) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const yes = (v) => /^(có|co|x|v|true|1|yes|y|rồi|roi)$/i.test(String(v).trim());
+// Tên bậc người viết hay dùng → tên bậc trong luật
+const BAC_ALIAS = { cantrip: 'Cấp thấp', 'cap thap': 'Cấp thấp', 'so cap': 'Sơ', 'trung cap': 'Trung', 'cao cap': 'Cao' };
+const bacOf = (raw) => BAC.find((b) => norm(b) === norm(raw)) || BAC_ALIAS[norm(raw).trim()];
 const split = (v) => String(v || '').split(/\s*[+,;]\s*/).map((x) => x.trim()).filter(Boolean);
 
 // Tìm sheet có dòng tiêu đề chứa cột "Tên", ưu tiên sheet tên "Phép"
@@ -37,7 +43,7 @@ function findTable(book) {
   for (const name of names) {
     const rows = book[name];
     for (let i = 0; i < Math.min(rows.length, 12); i++) {
-      const hs = (rows[i] || []).map((x) => norm(x).replace(/\s*\*$/, '').trim());
+      const hs = (rows[i] || []).map((x) => norm(x).replace(/\*/g, '').replace(/\s+/g, ' ').trim());
       if (hs.includes('ten') && (hs.includes('bac') || hs.includes('mo ta'))) return { name, headerRow: i, headers: hs, rows };
     }
   }
@@ -64,9 +70,10 @@ export function parseSheet(book) {
     const name = get('name');
     if (!name) { errors.push(`Dòng ${line}: thiếu Tên.`); return; }
     const bacRaw = get('bac');
-    const bac = BAC.find((b) => norm(b) === norm(bacRaw));
+    const bac = bacOf(bacRaw);
     if (!bac) { errors.push(`Dòng ${line} (${name}): Bậc “${bacRaw}” không hợp lệ, chọn một trong: ${BAC.join(', ')}.`); return; }
-    const body = get('body');
+    // Mô tả 1 (nghi thức), Mô tả 2 (luật), Mô tả 3 (biến thể) ghép thành các đoạn
+    const body = [get('body'), get('body2'), get('body3')].filter(Boolean).join('\n\n');
     if (!body) { errors.push(`Dòng ${line} (${name}): thiếu Mô tả.`); return; }
     const giaRaw = get('gia');
     const gia = giaRaw === undefined || giaRaw === '' ? null : Number(giaRaw.replace(',', '.'));
@@ -78,13 +85,15 @@ export function parseSheet(book) {
     });
     const data = {
       bac, tinh, gia,
-      hanh_dong: get('hanh_dong') || '', tam: get('tam') || '', thoi_han: get('thoi_han') || '',
+      yeu_cau: get('yeu_cau') || '', hanh_dong: get('hanh_dong') || '', tam: get('tam') || '', thoi_han: get('thoi_han') || '',
       duy_tri: yes(get('duy_tri') || ''), cach: get('cach') || '', kem: get('kem') || '',
       bac_cao: get('bac_cao') || '', goc: get('goc') || '', muc: get('muc') || '', ghi_chu: get('ghi_chu') || '',
       nhap: yes(get('nhap') || ''),
     };
     for (const k of DATA_KEYS) if (col[k] === undefined) delete data[k]; // cột không có trong file thì giữ nguyên giá trị cũ
-    const st = get('status');
+    let st = get('status');
+    // Ghi chú GM bắt đầu bằng "bỏ" thì ẩn phép (Nháp), không xoá
+    if (/^b[oỏ](?![a-zà-ỹ])/i.test(get('ghi_chu') || '')) st = 'Nháp';
     items.push({
       line, id: get('id') || 'spell.' + slug(name), name, body,
       tags: col.tags === undefined ? undefined : split(get('tags')),
@@ -105,9 +114,12 @@ const same = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
 // So với kho: phép mới, phép sửa (kèm danh sách ô đổi), giữ nguyên
 export function plan(rows, entries) {
   const byId = new Map(entries.map((e) => [e.id, e]));
+  const byName = new Map(entries.filter((e) => e.type === 'spell').map((e) => [norm(e.name).trim(), e]));
   const out = { add: [], change: [], keep: [] };
   for (const it of rows) {
-    const old = byId.get(it.id);
+    // Trùng mã thì sửa phép đó; mã không có trong kho mà trùng tên thì sửa phép trùng tên
+    let old = byId.get(it.id);
+    if (!old && byName.has(norm(it.name).trim())) { old = byName.get(norm(it.name).trim()); it.id = old.id; }
     if (!old) { out.add.push({ it }); continue; }
     if (old.type !== 'spell') { out.change.push({ it, old, diff: ['Loại: ' + old.type + ' → phép'] }); continue; }
     const diff = [];

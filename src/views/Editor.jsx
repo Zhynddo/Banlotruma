@@ -18,7 +18,7 @@ export const TYPE_NAMES = {
 const FIELDS = {
   spell: [
     ['bac', 'Bậc', 'select', BAC], ['tinh', 'Tính', 'list'], ['gia', 'Giá (linh)', 'number'],
-    ['hanh_dong', 'Hành động', 'text'], ['tam', 'Tầm', 'text'], ['thoi_han', 'Thời hạn', 'text'],
+    ['yeu_cau', 'Yêu cầu (Khẩu, Thủ, Tế: vật tế...)', 'text'], ['hanh_dong', 'Hành động', 'text'], ['tam', 'Tầm', 'text'], ['thoi_han', 'Thời hạn', 'text'],
     ['cach', 'Cách trúng (AR, thử chỉ số...)', 'text'], ['kem', 'Kèm theo (giá máu, điều kiện...)', 'text'],
     ['goc', 'Gốc D&D', 'text'], ['muc', 'Mục luật', 'text'], ['duy_tri', 'Cần duy trì', 'bool'], ['nhap', 'Luật còn đang thử', 'bool'],
     ['bac_cao', 'Ở bậc cao hơn', 'area'], ['ghi_chu', 'Ghi chú', 'area'],

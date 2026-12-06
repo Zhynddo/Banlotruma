@@ -60,7 +60,7 @@ try:
         pg.fill('input[placeholder^="https://"]', SB); pg.fill('input[placeholder="eyJ..."]', KEY)
         pg.click('text=Lưu và kết nối'); pg.wait_for_timeout(800)
         check('trạng thái ONLINE', pg.inner_text('.status') == 'ONLINE')
-        check('gói được cập nhật có 171 mục', '171 mục' in pg.inner_text('.screen'), pg.inner_text('.screen')[:200])
+        check('gói được cập nhật có 177 mục', '177 mục' in pg.inner_text('.screen'), pg.inner_text('.screen')[:200])
 
         print('3. Tìm online')
         go(pg, 'tra-cuu'); pg.fill('#q', 'han thu'); pg.wait_for_timeout(700)
@@ -170,7 +170,7 @@ try:
         e = api('/test/entry', {'id': 'monster.ong-tu-giu-den'})
         check('mục mới lên server', e and e['data'].get('o_dau') == 'Đền Bà Chúa Xứ', json.dumps(e, ensure_ascii=False)[:200])
         check('mục mới hiện ngay ở chi tiết', 'Ông Từ Giữ Đền' in pg.inner_text('.detail') and 'Đền Bà Chúa Xứ' in pg.inner_text('.detail'))
-        check('mục mới tìm được trên máy', pg.evaluate("document.querySelector('footer').innerText").find('172 mục') >= 0, pg.inner_text('footer'))
+        check('mục mới tìm được trên máy', pg.evaluate("document.querySelector('footer').innerText").find('178 mục') >= 0, pg.inner_text('footer'))
 
         pg.fill('#q', 'han thu'); pg.wait_for_timeout(700); pg.locator('.item').first.click(); pg.wait_for_timeout(200)
         pg.click('.detail >> text=Sửa')
@@ -181,9 +181,9 @@ try:
         check('sửa giá và chuyển nháp', e['data']['gia'] == 1 and e['status'] == 'draft' and e['data']['goc'] == 'Chill Touch' and e['data']['tinh'] == ['Âm'], json.dumps(e['data'], ensure_ascii=False))
         check('danh sách đánh dấu nháp', 'nháp' in pg.locator('.item').first.inner_text())
 
-        pg.fill('#q', 'ap linh'); pg.wait_for_timeout(700); pg.locator('.item').first.click(); pg.wait_for_timeout(200)
+        pg.fill('#q', 'nat via'); pg.wait_for_timeout(700); pg.locator('.item').first.click(); pg.wait_for_timeout(200)
         pg.click('.detail >> text=Sửa')
-        api('/test/bump_entry', {'id': 'spell.ap-linh'})
+        api('/test/bump_entry', {'id': 'spell.quat-ta'})
         pg.get_by_label('Nội dung').fill('bản của GM')
         pg.click('.editor button[type=submit]'); pg.wait_for_timeout(600)
         check('báo sửa trùng', pg.locator('.editor .warnbox').count() == 1)
@@ -199,7 +199,7 @@ try:
         from PIL import Image
         Image.new('RGB', (2400, 1200), (20, 120, 60)).save('/tmp/bltm-art.png')
         Image.new('RGB', (300, 500), (200, 40, 40)).save('/tmp/bltm-art2.png')
-        pg.fill('#q', 'ap linh'); pg.wait_for_timeout(700); pg.locator('.item').first.click(); pg.click('.detail >> text=Sửa')
+        pg.fill('#q', 'am phong'); pg.wait_for_timeout(700); pg.locator('.item').first.click(); pg.click('.detail >> text=Sửa')
         pg.set_input_files('.editor input[type=file]', ['/tmp/bltm-art.png', '/tmp/bltm-art2.png']); pg.wait_for_timeout(2500)
         files = api('/test/state')['files']
         check('tải lên 4 file (2 lớn, 2 nhỏ)', len(files) == 4, str(files))
@@ -230,12 +230,12 @@ try:
         pg.click('text=Tải hết hình về máy'); pg.wait_for_timeout(1200)
         check('tải hết hình về máy', '4/4 file hình' in pg.inner_text('.screen'))
         ctx.set_offline(True); pg.reload(); pg.wait_for_timeout(1000)
-        go(pg, 'tra-cuu'); pg.fill('#q', 'ap linh'); pg.wait_for_timeout(500); pg.locator('.item').first.click(); pg.wait_for_timeout(600)
+        go(pg, 'tra-cuu'); pg.fill('#q', 'am phong'); pg.wait_for_timeout(500); pg.locator('.item').first.click(); pg.wait_for_timeout(600)
         ok = pg.evaluate("[...document.querySelectorAll('.detail .gallery img')].length == 2 && [...document.querySelectorAll('.detail .gallery img')].every(i => i.complete && i.naturalWidth > 0)")
         check('mất mạng vẫn xem được hình', ok)
         ctx.set_offline(False); pg.reload(); pg.wait_for_timeout(1200)
 
-        go(pg, 'tra-cuu'); pg.fill('#q', 'ap linh'); pg.wait_for_timeout(700); pg.locator('.item').first.click(); pg.click('.detail >> text=Sửa')
+        go(pg, 'tra-cuu'); pg.fill('#q', 'am phong'); pg.wait_for_timeout(700); pg.locator('.item').first.click(); pg.click('.detail >> text=Sửa')
         pg.get_by_label('Bỏ hình 1').click(); pg.click('.editor button[type=submit]'); pg.wait_for_timeout(800)
         check('bỏ hình thì xoá file trên kho', len(api('/test/state')['files']) == 2 and len(api('/test/entry', {'id': 'spell.ap-linh'})['data']['hinh']) == 1)
 
@@ -428,11 +428,11 @@ try:
         check('file mẫu tải được từ app', pg.request.get(BASE + '/files/BanLoTruMa_SoPhep.xlsx').status == 200)
         pg.set_input_files('.import input[type=file]', '/tmp/bltm-sophep-sua.xlsx'); pg.wait_for_selector('.imp-res', timeout=8000)
         txt = pg.inner_text('.import')
-        check('đọc được file Excel ngay trên trình duyệt', 'sheet “Phép”' in txt and '126 phép hợp lệ' in txt, txt[:300])
+        check('đọc được file Excel ngay trên trình duyệt', 'sheet “Phép”' in txt and '132 phép hợp lệ' in txt, txt[:300])
         check('thấy phép mới', '+ 1 phép mới' in txt)
         check('báo dòng lỗi', 'Phép Thiếu Bậc' in txt and 'Bậc' in pg.inner_text('.imp-err'))
         check('cảnh báo Tính lạ', 'Tính “Linh”' in pg.inner_text('.imp-warn'))
-        check('lần đầu nhập: tách ô Thi cũ cho mọi phép', '(bỏ ô Thi cũ)' in txt)
+        check('kho mới không còn ô Thi cũ', '(bỏ ô Thi cũ)' not in txt)
         pg.locator('.import button.pri').click()
         pg.wait_for_function("!document.querySelector('.import button.pri') || !document.querySelector('.import button.pri').innerText.startsWith('Đang ghi')", timeout=60000)
         pg.wait_for_selector('.import .panel', timeout=60000)
