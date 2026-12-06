@@ -795,3 +795,6 @@ body { overflow: hidden; }
 .imp-err, .imp-warn { margin: 6px 0 10px; padding-left: 1.4em; }
 .imp-err li { color: var(--bad); } .imp-warn li { color: var(--warn); }
 .imp-table { margin: 8px 0 12px; }
+
+/* Xuống dòng trong một ô Excel (Alt+Enter) vẫn giữ trong đoạn mô tả */
+.folio .text p, .tdoc-body p { white-space: pre-line; }

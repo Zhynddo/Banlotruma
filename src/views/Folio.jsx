@@ -82,8 +82,6 @@ function SpellPage({ e }) {
     ['Cách trúng', x.cach], ['Kèm theo', x.kem],
   ].filter(([, v]) => v);
   const extra = [
-    d.goc ? ['Gốc D&D', d.goc] : null,
-    d.muc ? ['Xem luật', '§' + d.muc] : null,
     d.ghi_chu ? ['Ghi chú', d.ghi_chu] : null,
   ].filter(Boolean);
   return (
@@ -124,7 +122,6 @@ function RitePage({ e }) {
         <dl className="so-meta">
           {tinh.length > 0 && <div><dt>Tính</dt><dd>{tinh.join(' + ')}</dd></div>}
           {d.thoi_gian && <div><dt>Thời gian</dt><dd>{d.thoi_gian}</dd></div>}
-          {d.muc && <div><dt>Xem luật</dt><dd>§{d.muc}</dd></div>}
         </dl>
         <Gallery items={Array.isArray(d.hinh) ? d.hinh : []} />
         {st.length > 1 ? <ol className="so-steps">{st.map((s, i) => <li key={i}>{s.replace(/^(\d+[.)]|[-•])\s*/, '')}</li>)}</ol> : <Body text={e.body} dropcap={false} />}
@@ -154,7 +151,7 @@ function PlainPage({ e }) {
             <div><h3>Mất</h3><p>{d.mat}</p></div>
           </div>
         ) : <Body text={e.body} />}
-        <Margin d={d} extra={[['Hành động', d.hanh_dong], ['Gốc D&D', d.goc], ['Xem luật', d.muc ? '§' + d.muc : ''], ['Ghi chú', d.ghi_chu]].filter(([, v]) => v)} />
+        <Margin d={d} extra={[['Hành động', d.hanh_dong], ['Ghi chú', d.ghi_chu]].filter(([, v]) => v)} />
         <Tags e={e} />
       </div>
     </article>
@@ -172,7 +169,6 @@ function TextPage({ e }) {
     ['Cách trúng', x.cach], ['Kèm theo', x.kem],
     ['Số d20', d.d20], ['Thời gian', d.thoi_gian], ['Loại đồ', d.loai],
     ...Object.entries(d).filter(([k, v]) => !SKIP.has(k) && !['thoi_gian', 'loai'].includes(k) && v !== null && v !== '' && v !== false && (typeof v !== 'object' || Array.isArray(v))).map(([k, v]) => [label(k), val(v)]),
-    ['Gốc D&D', d.goc], ['Xem luật', d.muc ? '§' + d.muc : ''],
   ].filter(([, v]) => v !== '' && v != null && v !== false);
   const st = e.type === 'rite' ? steps(e.body) : [];
   return (

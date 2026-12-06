@@ -53,7 +53,7 @@ try:
         pg.fill('#q', 'han thu'); pg.wait_for_timeout(300)
         check('tìm offline "han thu" ra Hàn Thủ đầu tiên', pg.locator('.item b').first.inner_text() == 'Hàn Thủ')
         pg.locator('.item').first.click()
-        check('chi tiết hiện Chill Touch', 'Chill Touch' in pg.inner_text('.detail'))
+        check('chi tiết không hiện Gốc D&D, Xem luật', 'Chill Touch' not in pg.inner_text('.detail') and 'Xem luật' not in pg.inner_text('.detail'))
 
         print('2. Nối database trong Cài đặt')
         go(pg, 'cai-dat')
@@ -254,7 +254,7 @@ try:
 
         print('12. Sổ phép trình bày như đồ thật')
         go(pg, 'tra-cuu'); pg.fill('#q', 'han thu'); pg.wait_for_timeout(700); pg.locator('.item').first.click(); pg.wait_for_timeout(300)
-        check('phép có lá bùa và trang sổ', pg.locator('.detail .talisman').count() == 1 and pg.locator('.detail .page .margin').count() == 1)
+        check('phép có lá bùa và trang sổ', pg.locator('.detail .talisman').count() == 1 and pg.locator('.detail .page').count() == 1)
         check('lá bùa ghi chữ Hán của tính Âm', '陰' in pg.inner_text('.detail .talisman'))
         pg.fill('#q', 'goi via'); pg.wait_for_timeout(700); pg.locator('.item', has_text='Gọi vía').first.click(); pg.wait_for_timeout(300)
         check('nghi lễ trình bày như lá sớ', pg.locator('.detail .so').count() == 1 and 'Cẩn sớ' in pg.inner_text('.detail'))
