@@ -78,6 +78,7 @@ export default function Desktop({ ctx, render, queue }) {
   const sysMenus = [
     { label: '≡ BÁN LỘ', short: '≡', items: [
       { label: 'Cài đặt', run: () => go('cai-dat') },
+      { label: 'Luyện thi Tiếng Anh 3', run: () => { location.href = './luyen-thi/'; } },
       { label: 'Đồng bộ dữ liệu ngay', run: () => ctx.refresh(false) },
       { label: 'Khởi động lại máy', run: () => setBoot(true) },
       { sep: true },
