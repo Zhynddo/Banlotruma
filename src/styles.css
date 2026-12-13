@@ -949,3 +949,17 @@ body { overflow: hidden; }
   .cs-stats { grid-template-columns: 1fr; }
   .csheet .cs-stat input[type=number] { grid-column: auto; width: 64px; }
 }
+
+/* Hồ sơ khoá: chỉ đọc cho tới khi bấm "Sửa hồ sơ" */
+fieldset.lock { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.lock:disabled input, fieldset.lock:disabled select, fieldset.lock:disabled textarea { opacity: 1; color: var(--hot); -webkit-text-fill-color: var(--hot); cursor: default; }
+fieldset.lock:disabled input::placeholder, fieldset.lock:disabled textarea::placeholder { color: transparent; opacity: 0; }
+fieldset.lock:disabled select { appearance: none; -webkit-appearance: none; background-image: none; }
+fieldset.lock:disabled .rows-edit > button, fieldset.lock:disabled .rows-edit-row > button,
+fieldset.lock:disabled .attacks > button, fieldset.lock:disabled .attack > button,
+fieldset.lock:disabled .searchbar, fieldset.lock:disabled td:last-child > button.ghost, fieldset.lock:disabled .photo-btn { display: none; }
+fieldset.lock:disabled .chips button:not([aria-pressed="true"]) { opacity: .45; }
+fieldset.lock:disabled .dots button, fieldset.lock:disabled input[type=checkbox] { cursor: default; }
+.sheet-top { flex-wrap: wrap; gap: 6px; }
+.sheet-actions { gap: 6px; }
+.sheet-save { justify-content: flex-end; gap: 8px; margin: 12px auto 0; max-width: 860px; }

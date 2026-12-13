@@ -17,6 +17,12 @@ def api(path, body=None):
                                  headers={'apikey': KEY, 'Content-Type': 'application/json'}, method='POST' if body is not None else 'GET')
     return json.load(urllib.request.urlopen(req))
 
+def save(page):
+    page.locator('.sheet-actions button.pri', has_text='Lưu').click(); page.wait_for_timeout(900)
+
+def edit(page):
+    page.locator('.sheet-actions', has_text='Sửa hồ sơ').locator('button').click(); page.wait_for_timeout(150)
+
 def check(name, cond, extra=''):
     print(('  ok   ' if cond else '  FAIL ') + name + (f'  [{extra}]' if extra and not cond else ''))
     if not cond: fails.append(name)
@@ -91,7 +97,9 @@ try:
             pg.get_by_label('Điểm ' + k).fill(v)
         pg.get_by_label('Chỉ số chính').select_option('tue')
         pg.get_by_label('Cấp bậc').fill('3')
-        pg.wait_for_timeout(1600)
+        check('phiếu mới đang mở để điền', pg.locator('fieldset.lock:not([disabled])').count() == 1)
+        save(pg)
+        check('lưu xong thì hồ sơ khoá lại', pg.locator('fieldset.lock[disabled]').count() == 1 and pg.locator('text=✎ Sửa hồ sơ').count() == 1)
         st = api('/test/state'); ch = st['chars'][0] if st['chars'] else {}
         check('đã lưu lên server', ch.get('name') == 'Cô Ba Thông Linh' and ch['data']['stats']['tue'] == 16, json.dumps(ch)[:200])
         check('chọn Tính theo cặp', sorted(ch['data']['luc_tinh']) == ['Nhập', 'Xuất'], str(ch['data']['luc_tinh']))
@@ -105,17 +113,22 @@ try:
         check('trạng thái đã lưu', 'Đã lưu lên mạng' in pg.inner_text('.save'), pg.inner_text('.save'))
 
         print('5. Thêm phép vào sổ')
+        pg.get_by_role('tab', name='Lý lịch').click()
+        edit(pg); pg.get_by_label('Họ và tên').first.fill('Tên sửa nhầm'); pg.locator('.sheet-actions >> text=Huỷ').click(); pg.wait_for_timeout(300)
+        check('Huỷ thì bỏ thay đổi', pg.get_by_label('Họ và tên').first.input_value() == 'Cô Ba Thông Linh' and api('/test/state')['chars'][0]['name'] == 'Cô Ba Thông Linh')
+        pg.get_by_role('tab', name='Dị năng').click()
+        edit(pg)
         pg.fill('#sq', 'bao binh'); pg.wait_for_timeout(300)
         hits = pg.locator('.list.short .item')
         check('tìm phép trong phiếu', hits.count() >= 1)
         pg.fill('#sq', 'han thu'); pg.wait_for_timeout(300); pg.locator('.list.short .item').first.click()
-        pg.get_by_label('Chuẩn bị Hàn Thủ').check(); pg.wait_for_timeout(1500)
+        pg.get_by_label('Chuẩn bị Hàn Thủ').check(); save(pg)
         ch = api('/test/state')['chars'][0]
         check('phép được lưu và đánh dấu chuẩn bị', ch['data']['phep'] == [{'id': 'spell.han-thu', 'chuan_bi': True}], json.dumps(ch['data']['phep']))
 
         print('6. Xung đột khi phiếu bị sửa ở nơi khác')
         api('/test/bump', {'id': ch['id'], 'data': {'ghi_chu': 'GM sửa'}})
-        pg.get_by_label('Người chơi').fill('Ngân'); pg.wait_for_timeout(1500)
+        edit(pg); pg.get_by_label('Người chơi').fill('Ngân'); save(pg); pg.wait_for_timeout(400)
         check('báo xung đột', pg.locator('.warnbox').count() == 1)
         pg.click('text=Giữ bản trên máy này'); pg.wait_for_timeout(800)
         ch = api('/test/state')['chars'][0]
@@ -133,7 +146,7 @@ try:
         go(pg, 'phieu'); pg.wait_for_timeout(400)
         check('danh sách phiếu offline vẫn có', 'Cô Ba Thông Linh' in pg.inner_text('.cards'))
         pg.click('.card'); pg.wait_for_timeout(300)
-        pg.locator('.cv-lines label', has_text='Nghề nghiệp:').locator('input').fill('bán nhang'); pg.wait_for_timeout(1500)
+        edit(pg); pg.locator('.cv-lines label', has_text='Nghề nghiệp:').locator('input').fill('bán nhang'); save(pg)
         check('lưu nháp khi offline', 'Nháp' in pg.inner_text('.save'), pg.inner_text('.save'))
         pg.click('text=← Danh sách'); pg.wait_for_timeout(400)
         check('thẻ báo chờ đồng bộ', 'chờ đồng bộ' in pg.inner_text('.cards'))
@@ -147,7 +160,7 @@ try:
         print('9. Phiếu trên máy khi chưa đăng nhập, rồi GM thấy mọi phiếu')
         pg.click('text=Đăng xuất'); pg.wait_for_timeout(500)
         pg.click('text=+ Phiếu mới'); pg.wait_for_timeout(400)
-        pg.get_by_label('Họ và tên').fill('Phiếu nháp trên máy'); pg.wait_for_timeout(1300)
+        pg.get_by_label('Họ và tên').fill('Phiếu nháp trên máy'); save(pg)
         check('lưu phiếu trên máy', 'Đã lưu trên máy này' in pg.inner_text('.save'))
         pg.click('text=← Danh sách'); pg.wait_for_timeout(400)
         check('phiếu trên máy hiện trong danh sách', 'Phiếu nháp trên máy' in pg.inner_text('.cards'))
@@ -363,7 +376,7 @@ try:
         files = api('/test/state')['files']
         check('người chơi dán ảnh vào thư mục của mình', any(k.startswith('chan-dung/') for k in files), str(list(files)))
         check('ảnh hiện trong khung 3x4', hp.evaluate("(() => { const i = document.querySelector('.cv-photo-edit img'); return !!i && i.complete && i.naturalWidth > 0 })()"))
-        hp.get_by_label('Công khai hồ sơ trong mục Nhân vật').check(); hp.wait_for_timeout(1500)
+        hp.get_by_label('Công khai hồ sơ trong mục Nhân vật').check(); save(hp)
         check('bật công khai thì đóng dấu', hp.locator('.cv-seal').count() == 1)
         gp.goto(BASE + '/#nhan-vat'); gp.reload(); gp.wait_for_timeout(900)
         check('khách thấy hồ sơ PC công khai', 'Trần Văn Khoa' in gp.inner_text('.people') and 'Khoa' in gp.inner_text('.people'))
@@ -387,7 +400,7 @@ try:
         gp.click('text=← Tất cả nhân vật'); gp.wait_for_timeout(300)
         gp.locator('.person', has_text='Bà đồng Tư').click(); gp.wait_for_timeout(400)
         check('NPC cũng có hồ sơ', 'SƠ YẾU LÝ LỊCH' in gp.inner_text('.cv') and 'Phà Cũ' in gp.inner_text('.cv'))
-        hp.get_by_label('Công khai hồ sơ trong mục Nhân vật').uncheck(); hp.wait_for_timeout(1500)
+        edit(hp); hp.get_by_label('Công khai hồ sơ trong mục Nhân vật').uncheck(); save(hp)
         gp.goto(BASE + '/#nhan-vat'); gp.reload(); gp.wait_for_timeout(900)
         check('tắt công khai thì khách không thấy nữa', 'Trần Văn Khoa' not in gp.inner_text('.people'))
 

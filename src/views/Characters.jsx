@@ -91,7 +91,7 @@ export default function Characters(props) {
   const create = async () => {
     try {
       const c = user && online ? await cloud.create() : await local.create();
-      await reload(); setOpen(prepare(c));
+      await reload(); setOpen({ ...prepare(c), _fresh: true });
     } catch (e) { say('Không tạo được phiếu: ' + e.message, 'bad'); }
   };
 

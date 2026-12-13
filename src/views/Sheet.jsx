@@ -55,7 +55,12 @@ function RowsEdit({ rows, cols, onChange, add }) {
 
 export default function Sheet({ char, onClose, onUpload, online, pack, index, say, players, onGive, onInvite }) {
   const [c, setC] = useState(char);
-  const [status, setStatus] = useState(isLocal(char) ? 'Lưu trên máy này' : 'Đã đồng bộ');
+  const [status, setStatus] = useState(char._fresh ? 'Phiếu mới · bấm Lưu khi điền xong' : isLocal(char) ? 'Lưu trên máy này' : 'Đã đồng bộ');
+  // Hồ sơ khoá sẵn, bấm "Sửa hồ sơ" mới điền được; sửa xong bấm "Lưu" (hoặc "Huỷ" để bỏ)
+  const [editing, setEditing] = useState(!!char._fresh);
+  const [dirty, setDirty] = useState(!!char._fresh);
+  const [leaveArm, setLeaveArm] = useState(false);
+  const snap = useRef(char);
   const [conflict, setConflict] = useState(false);
   const [spellQ, setSpellQ] = useState('');
   const [peek, setPeek] = useState(null);
@@ -74,10 +79,11 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
   const byId = useMemo(() => new Map(pack.entries.map((e) => [e.id, e])), [pack]);
   const cans = useMemo(() => pack.entries.filter((e) => e.type === 'can').sort((a, b) => (a.data?.d20 || 0) - (b.data?.d20 || 0)), [pack]);
 
+  // Trả về true nếu đã lưu (lên mạng, trên máy, hoặc thành nháp chờ mạng)
   const persist = async () => {
-    if (saving.current) { again.current = true; return; }
+    if (saving.current) { again.current = true; return false; }
     saving.current = true;
-    const cur = latest.current;
+    const { _fresh, ...cur } = latest.current; // eslint-disable-line no-unused-vars
     try {
       if (isLocal(cur)) {
         const s = await local.save(cur); latest.current = { ...latest.current, rev: s.rev }; setStatus('Đã lưu trên máy này');
@@ -87,10 +93,11 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
         const s = await cloud.save(cur); latest.current = { ...latest.current, rev: s.rev };
         setC((p) => ({ ...p, rev: s.rev })); setStatus('Đã lưu lên mạng');
       }
+      return true;
     } catch (e) {
-      if (e.code === '40001') { await drafts.set(cur); setConflict(true); setStatus('Xung đột: phiếu vừa được sửa ở nơi khác'); }
-      else if (e.offline) { await drafts.set(cur); setStatus('Nháp trên máy · chờ có mạng để đồng bộ'); }
-      else { await drafts.set(cur); setStatus('Chưa lưu được: ' + e.message); }
+      if (e.code === '40001') { await drafts.set(cur); setConflict(true); setStatus('Xung đột: phiếu vừa được sửa ở nơi khác'); return false; }
+      if (e.offline) { await drafts.set(cur); setStatus('Nháp trên máy · chờ có mạng để đồng bộ'); return true; }
+      await drafts.set(cur); setStatus('Chưa lưu được: ' + e.message); return false;
     } finally {
       saving.current = false;
       if (again.current) { again.current = false; persist(); }
@@ -104,17 +111,32 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
       latest.current = { ...next, rev: latest.current.rev };
       return next;
     });
+    setDirty(true); setLeaveArm(false);
+    setStatus('Có thay đổi chưa lưu');
+  };
+
+  const startEdit = () => { snap.current = latest.current; setEditing(true); setStatus('Đang sửa · bấm Lưu khi xong'); };
+  const save = async () => {
     setStatus('Đang lưu...');
-    clearTimeout(timer.current);
-    timer.current = setTimeout(persist, 900);
+    if (await persist()) {
+      latest.current = { ...latest.current, _fresh: false }; setC((p) => ({ ...p, _fresh: false }));
+      snap.current = latest.current; setDirty(false); setEditing(false);
+    }
+  };
+  const cancel = () => {
+    const back = { ...snap.current, rev: latest.current.rev };
+    latest.current = back; setC(back); setDirty(false); setEditing(false); setLeaveArm(false);
+    setStatus('Đã huỷ thay đổi');
+  };
+  const leave = () => {
+    if (dirty && !leaveArm) { setLeaveArm(true); setTimeout(() => setLeaveArm(false), 4000); return; }
+    onClose();
   };
   const set = (k) => (v) => update({ [k]: v });
   const setStat = (k, v) => update({ stats: { ...d.stats, [k]: v } });
   const toggleIn = (k, val) => update({ [k]: d[k].includes(val) ? d[k].filter((y) => y !== val) : [...d[k], val] });
   const flip = (k, i) => update({ [k]: d[k].map((v, j) => (j === i ? !v : v)) });
 
-  // Lưu ngay khi rời phiếu
-  useEffect(() => () => { if (timer.current) { clearTimeout(timer.current); persist(); } }, []); // eslint-disable-line
 
   const resolve = async (keepMine) => {
     try {
@@ -122,13 +144,14 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
       if (!remote) { setConflict(false); return; }
       if (keepMine) {
         latest.current = { ...latest.current, rev: remote.rev };
-        await persist();
+        if (!(await persist())) return;
       } else {
         await drafts.del(c.id);
         const next = { ...remote, data: { ...d, ...remote.data } };
         latest.current = next; setC(next); setStatus('Đã lấy bản trên mạng');
       }
       setConflict(false);
+      snap.current = latest.current; setDirty(false); setEditing(false); setLeaveArm(false);
     } catch (e) { say('Chưa xử lý được: ' + e.message, 'bad'); }
   };
 
@@ -162,6 +185,8 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
       await media.upload(h.thumb, small.blob);
       const old = d.chan_dung;
       update({ chan_dung: h });
+      // ảnh cũ bị xoá ngay, nên Huỷ vẫn giữ ảnh mới
+      snap.current = { ...snap.current, data: { ...snap.current.data, chan_dung: h } };
       if (old) media.remove([old.path, old.thumb].filter(Boolean));
       say('Đã dán ảnh vào hồ sơ.');
     } catch (e) { say('Chưa tải ảnh được: ' + e.message, 'bad'); }
@@ -197,8 +222,16 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
   return (
     <section className="sheet">
       <div className="row between sheet-top">
-        <button type="button" onClick={onClose}>← Danh sách</button>
-        <span className={'save ' + (conflict ? 'bad' : status.startsWith('Nháp') || status.startsWith('Chưa') ? 'warn' : '')} role="status">{status}</span>
+        <button type="button" className={leaveArm ? 'danger' : ''} onClick={leave}>{leaveArm ? 'Chưa lưu! Bấm lần nữa để bỏ' : '← Danh sách'}</button>
+        <span className={'save ' + (conflict ? 'bad' : dirty || status.startsWith('Nháp') || status.startsWith('Chưa') ? 'warn' : '')} role="status">{status}</span>
+        <div className="row sheet-actions">
+          {editing ? (
+            <>
+              {!c._fresh && <button type="button" onClick={cancel}>Huỷ</button>}
+              <button type="button" className="pri" onClick={save}>Lưu</button>
+            </>
+          ) : <button type="button" className="pri" onClick={startEdit}>✎ Sửa hồ sơ</button>}
+        </div>
       </div>
 
       {conflict && (
@@ -216,6 +249,7 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
         <button type="button" role="tab" aria-selected={tab === 'di-nang'} onClick={() => setTab('di-nang')}>Dị năng</button>
       </div>
 
+      <fieldset className="lock" disabled={!editing}>
       {tab === 'ly-lich' ? (
       <Paper title={c.name} sub="(Tự khai)" photo={photo} badge={badge}
              sign={d.ten} date={c.updated_at} sealed={!!d.cong_khai}>
@@ -460,7 +494,7 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
                 return (
                   <tr key={p.id}>
                     <td><input type="checkbox" checked={!!p.chuan_bi} aria-label={'Chuẩn bị ' + p.e.name} onChange={() => update({ phep: d.phep.map((y) => (y.id === p.id ? { ...y, chuan_bi: !y.chuan_bi } : y)) })} /></td>
-                    <th scope="row"><button type="button" className="link" onClick={() => setPeek(peek === p.id ? null : p.id)}>{p.e.name}</button>{miss.length > 0 && d.luc_tinh.length > 0 && <small className="warn"> thiếu tính {miss.join(', ')}</small>}</th>
+                    <th scope="row"><a href={'#tra-cuu/' + p.id} onClick={(ev) => { ev.preventDefault(); setPeek(peek === p.id ? null : p.id); }}>{p.e.name}</a>{miss.length > 0 && d.luc_tinh.length > 0 && <small className="warn"> thiếu tính {miss.join(', ')}</small>}</th>
                     <td>{p.e.data?.bac}</td>
                     <td className="num">{p.e.data?.gia}</td>
                     <td><button type="button" className="ghost" aria-label={'Bỏ ' + p.e.name} onClick={() => update({ phep: d.phep.filter((y) => y.id !== p.id) })}>✕</button></td>
@@ -502,6 +536,13 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
         </section>
       </article>
       )}
+      </fieldset>
+      {editing && (
+        <div className="row sheet-save">
+          {!c._fresh && <button type="button" onClick={cancel}>Huỷ thay đổi</button>}
+          <button type="button" className="pri" onClick={save}>Lưu hồ sơ</button>
+        </div>
+      )}
 
       <div className="row between sheet-bottom">
         <div className="row">
@@ -513,11 +554,11 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
                 <option value="">chọn tài khoản…</option>
                 {players.filter((p) => p.id !== c.owner_id).map((p) => <option key={p.id} value={p.id}>{p.display_name || 'không tên'}{p.role === 'gm' ? ' (GM)' : ''}</option>)}
               </select>
-              <button type="button" disabled={!giveTo} onClick={() => { clearTimeout(timer.current); timer.current = null; onGive(latest.current, giveTo); }}>Giao</button>
+              <button type="button" disabled={!giveTo} onClick={() => { onGive(latest.current, giveTo); }}>Giao</button>
             </div>
           )}
           {players && onInvite && (
-            <form className="give invite" onSubmit={(e) => { e.preventDefault(); clearTimeout(timer.current); timer.current = null; onInvite(latest.current, inviteMail); }}>
+            <form className="give invite" onSubmit={(e) => { e.preventDefault(); onInvite(latest.current, inviteMail); }}>
               <label htmlFor="invite-mail">Người chơi chưa có tài khoản? Để sẵn cho email</label>
               <input id="invite-mail" type="email" value={inviteMail} placeholder="email người chơi sẽ đăng ký" onChange={(e) => setInviteMail(e.target.value)} />
               <button type="submit">{char.invite_email && !inviteMail.trim() ? 'Bỏ email' : 'Để sẵn'}</button>
