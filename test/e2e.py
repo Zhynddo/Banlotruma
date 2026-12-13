@@ -159,6 +159,12 @@ try:
         pg.click('text=Đưa phiếu này lên mạng'); pg.wait_for_timeout(1000)
         names = [c['name'] for c in api('/test/state')['chars']]
         check('phiếu trên máy đã lên server', 'Phiếu nháp trên máy' in names, str(names))
+        st = api('/test/state'); ngan = next(k for k, v in st['profiles'].items() if v.get('display_name') == 'Ngân')
+        check('GM thấy ô giao phiếu', pg.locator('#give-to').count() == 1)
+        pg.select_option('#give-to', ngan); pg.click('.give button'); pg.wait_for_timeout(1000)
+        ch = next(c for c in api('/test/state')['chars'] if c['name'] == 'Phiếu nháp trên máy')
+        check('phiếu đã thuộc về người chơi', ch['owner_id'] == ngan, ch['owner_id'])
+        check('danh sách ghi tên chủ mới', 'của Ngân' in pg.locator('.card', has_text='Phiếu nháp trên máy').inner_text())
 
         print('10b. GM sửa kho tra cứu')
         go(pg, 'tra-cuu'); pg.wait_for_timeout(500)

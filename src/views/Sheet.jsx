@@ -53,7 +53,7 @@ function RowsEdit({ rows, cols, onChange, add }) {
   );
 }
 
-export default function Sheet({ char, onClose, onUpload, online, pack, index, say }) {
+export default function Sheet({ char, onClose, onUpload, online, pack, index, say, players, onGive }) {
   const [c, setC] = useState(char);
   const [status, setStatus] = useState(isLocal(char) ? 'Lưu trên máy này' : 'Đã đồng bộ');
   const [conflict, setConflict] = useState(false);
@@ -62,6 +62,7 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
   const [delArm, setDelArm] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [tab, setTab] = useState('ly-lich');
+  const [giveTo, setGiveTo] = useState('');
   const latest = useRef(char);
   const timer = useRef(null);
   const saving = useRef(false);
@@ -505,6 +506,16 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
       <div className="row between sheet-bottom">
         <div className="row">
           {onUpload && <button type="button" className="pri" onClick={() => onUpload(latest.current)}>Đưa phiếu này lên mạng</button>}
+          {players && (
+            <div className="give">
+              <label htmlFor="give-to">Giao phiếu cho người chơi</label>
+              <select id="give-to" value={giveTo} onChange={(e) => setGiveTo(e.target.value)}>
+                <option value="">chọn tài khoản…</option>
+                {players.filter((p) => p.id !== c.owner_id).map((p) => <option key={p.id} value={p.id}>{p.display_name || 'không tên'}{p.role === 'gm' ? ' (GM)' : ''}</option>)}
+              </select>
+              <button type="button" disabled={!giveTo} onClick={() => { clearTimeout(timer.current); timer.current = null; onGive(latest.current, giveTo); }}>Giao</button>
+            </div>
+          )}
         </div>
         <button type="button" className={delArm ? 'danger' : ''} onClick={remove}>{delArm ? 'Bấm lần nữa để xoá hẳn' : 'Xoá phiếu'}</button>
       </div>

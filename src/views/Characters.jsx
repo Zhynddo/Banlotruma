@@ -54,6 +54,7 @@ export default function Characters(props) {
   const [cloudList, setCloudList] = useState([]);
   const [localList, setLocalList] = useState([]);
   const [names, setNames] = useState({});
+  const [people, setPeople] = useState([]);
   const [pending, setPending] = useState(new Set());
   const [open, setOpen] = useState(null);
 
@@ -71,6 +72,7 @@ export default function Characters(props) {
     if (role === 'gm' && online) {
       const ps = await cloud.profiles();
       setNames(Object.fromEntries(ps.map((p) => [p.id, p.display_name || 'không tên'])));
+      setPeople(ps);
     }
   }, [user, online, role]);
 
@@ -101,6 +103,17 @@ export default function Characters(props) {
     } catch (e) { say('Chưa đưa lên được: ' + e.message, 'bad'); }
   };
 
+  // GM làm phiếu giùm rồi giao cho tài khoản người chơi
+  const give = async (c, ownerId) => {
+    try {
+      await cloud.save(c);
+      const fresh = await cloud.fetchOne(c.id);
+      await cloud.giveTo(c.id, ownerId);
+      setOpen(null); await reload();
+      say(`Đã giao phiếu "${fresh?.name || c.name}" cho ${names[ownerId] || 'người chơi'}.`);
+    } catch (e) { say('Chưa giao được: ' + e.message, 'bad'); }
+  };
+
   const resolve = async (d, keepMine) => {
     try {
       const remote = await cloud.fetchOne(d.id);
@@ -113,7 +126,8 @@ export default function Characters(props) {
   };
 
   if (open) {
-    return <Sheet {...props} char={open} onClose={() => { setOpen(null); reload(); }} onUpload={user && online && isLocal(open) ? upload : null} />;
+    return <Sheet key={open.id} {...props} char={open} onClose={() => { setOpen(null); reload(); }} onUpload={user && online && isLocal(open) ? upload : null}
+                  players={role === 'gm' && online && !isLocal(open) ? people.filter((p) => p.id !== user?.id) : null} onGive={give} />;
   }
 
   return (

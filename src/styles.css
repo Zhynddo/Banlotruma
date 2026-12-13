@@ -934,3 +934,4 @@ body { overflow: hidden; }
   .cs-trio .out b { font-size: 20px; }
 }
 .dossier-own { max-width: 860px; margin: 8px auto 0; text-align: right; }
+.give { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .give label { font-size: 13px; color: var(--dim); } .give select { min-height: 40px; }

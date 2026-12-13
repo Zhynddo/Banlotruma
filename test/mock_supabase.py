@@ -218,6 +218,13 @@ class H(BaseHTTPRequestHandler):
                 cid = q['id'][0][3:]
                 if cid in CHARS and vis(CHARS[cid]): del CHARS[cid]
                 return self.send(204)
+            if method == 'PATCH':
+                cid = q['id'][0][3:]; c = CHARS.get(cid); b = self.body()
+                if not c or not vis(c): return self.send(200, [])
+                if 'owner_id' in b and b['owner_id'] != c['owner_id'] and not self.is_gm():
+                    return self.send(400, {'code': 'P0001', 'message': 'Chỉ GM mới chuyển được chủ của phiếu'})
+                c.update(b); c['rev'] += 1; c['updated_at'] = now()
+                return self.send(200, [c])
         # ---- điều khiển test ----
         if p == '/test/state': return self.send(200, {'files': {k: [v[0], len(v[1])] for k, v in FILES.items()}, 'chars': list(CHARS.values()), 'profiles': PROFILES, 'log': LOG[-50:]})
         if p == '/test/make_gm':

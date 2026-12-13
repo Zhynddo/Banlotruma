@@ -49,6 +49,11 @@ export const cloud = {
     return rows[0] || null;
   },
   async remove(id) { await table.remove('characters', `id=eq.${encodeURIComponent(id)}`); await kv.del(DRAFT + id); },
+  // GM giao phiếu cho tài khoản khác (người chơi). Trả về phiếu sau khi đổi chủ.
+  async giveTo(id, ownerId) {
+    const rows = await table.update('characters', `id=eq.${encodeURIComponent(id)}`, { owner_id: ownerId });
+    return rows[0] || null;
+  },
   async profiles() {
     try { return await table.select('profiles', 'select=id,display_name,role'); } catch { return []; }
   },
