@@ -30,7 +30,13 @@ export const local = {
 // ---------- phiếu trên mạng ----------
 export const cloud = {
   async list() {
-    const rows = await table.select('characters', 'select=id,name,owner_id,rev,data,updated_at&order=updated_at.desc');
+    // Nhận các phiếu GM làm sẵn cho email của mình (cần update-06.sql; chưa chạy thì bỏ qua)
+    let claimed = 0;
+    try { claimed = (await rpc('claim_my_characters')) || 0; } catch { /* chưa có hàm */ }
+    let rows;
+    try { rows = await table.select('characters', 'select=id,name,owner_id,rev,data,updated_at,invite_email&order=updated_at.desc'); }
+    catch { rows = await table.select('characters', 'select=id,name,owner_id,rev,data,updated_at&order=updated_at.desc'); }
+    rows.claimed = claimed;
     await kv.set(CACHE, rows);
     return rows;
   },
@@ -45,13 +51,20 @@ export const cloud = {
     return { ...c, rev, updated_at: new Date().toISOString() };
   },
   async fetchOne(id) {
-    const rows = await table.select('characters', `select=id,name,owner_id,rev,data,updated_at&id=eq.${encodeURIComponent(id)}`);
+    let rows;
+    try { rows = await table.select('characters', `select=id,name,owner_id,rev,data,updated_at,invite_email&id=eq.${encodeURIComponent(id)}`); }
+    catch { rows = await table.select('characters', `select=id,name,owner_id,rev,data,updated_at&id=eq.${encodeURIComponent(id)}`); }
     return rows[0] || null;
   },
   async remove(id) { await table.remove('characters', `id=eq.${encodeURIComponent(id)}`); await kv.del(DRAFT + id); },
   // GM giao phiếu cho tài khoản khác (người chơi). Trả về phiếu sau khi đổi chủ.
   async giveTo(id, ownerId) {
     const rows = await table.update('characters', `id=eq.${encodeURIComponent(id)}`, { owner_id: ownerId });
+    return rows[0] || null;
+  },
+  // GM để sẵn phiếu cho một email (người chơi chưa có tài khoản). Rỗng là bỏ.
+  async invite(id, email) {
+    const rows = await table.update('characters', `id=eq.${encodeURIComponent(id)}`, { invite_email: email.trim().toLowerCase() || null });
     return rows[0] || null;
   },
   async profiles() {

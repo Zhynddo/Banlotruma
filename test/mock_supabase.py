@@ -157,6 +157,12 @@ class H(BaseHTTPRequestHandler):
                 if (b.get(f) or '').strip(): x[k] = b[f].strip()
             if b['p_status'] == 'published' and not x['published_at']: x['published_at'] = now()
             return self.send(204, raw=b'')
+        if p == '/rest/v1/rpc/claim_my_characters':
+            me = self.uid(); mail = next((u['email'] for u in USERS.values() if u['id'] == me), '').lower(); n = 0
+            for c in CHARS.values():
+                if me and mail and c.get('invite_email') == mail and c['owner_id'] != me:
+                    c['owner_id'] = me; c['invite_email'] = None; c['rev'] += 1; c['updated_at'] = now(); n += 1
+            return self.send(200, n)
         if p == '/rest/v1/rpc/public_characters':
             rows = [{'id': c['id'], 'name': c['name'], 'data': c['data'], 'player': PROFILES.get(c['owner_id'], {}).get('display_name'), 'updated_at': c['updated_at'], 'mine': c['owner_id'] == self.uid()}
                     for c in CHARS.values() if (c.get('data') or {}).get('cong_khai') is True]
@@ -221,7 +227,8 @@ class H(BaseHTTPRequestHandler):
             if method == 'PATCH':
                 cid = q['id'][0][3:]; c = CHARS.get(cid); b = self.body()
                 if not c or not vis(c): return self.send(200, [])
-                if 'owner_id' in b and b['owner_id'] != c['owner_id'] and not self.is_gm():
+                if 'invite_email' in b: b['invite_email'] = (b['invite_email'] or '').strip().lower() or None
+                if ('owner_id' in b and b['owner_id'] != c['owner_id'] or 'invite_email' in b) and not self.is_gm():
                     return self.send(400, {'code': 'P0001', 'message': 'Chỉ GM mới chuyển được chủ của phiếu'})
                 c.update(b); c['rev'] += 1; c['updated_at'] = now()
                 return self.send(200, [c])

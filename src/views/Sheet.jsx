@@ -53,7 +53,7 @@ function RowsEdit({ rows, cols, onChange, add }) {
   );
 }
 
-export default function Sheet({ char, onClose, onUpload, online, pack, index, say, players, onGive }) {
+export default function Sheet({ char, onClose, onUpload, online, pack, index, say, players, onGive, onInvite }) {
   const [c, setC] = useState(char);
   const [status, setStatus] = useState(isLocal(char) ? 'Lưu trên máy này' : 'Đã đồng bộ');
   const [conflict, setConflict] = useState(false);
@@ -63,6 +63,7 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
   const [photoBusy, setPhotoBusy] = useState(false);
   const [tab, setTab] = useState('ly-lich');
   const [giveTo, setGiveTo] = useState('');
+  const [inviteMail, setInviteMail] = useState(char.invite_email || '');
   const latest = useRef(char);
   const timer = useRef(null);
   const saving = useRef(false);
@@ -515,6 +516,14 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
               </select>
               <button type="button" disabled={!giveTo} onClick={() => { clearTimeout(timer.current); timer.current = null; onGive(latest.current, giveTo); }}>Giao</button>
             </div>
+          )}
+          {players && onInvite && (
+            <form className="give invite" onSubmit={(e) => { e.preventDefault(); clearTimeout(timer.current); timer.current = null; onInvite(latest.current, inviteMail); }}>
+              <label htmlFor="invite-mail">Người chơi chưa có tài khoản? Để sẵn cho email</label>
+              <input id="invite-mail" type="email" value={inviteMail} placeholder="email người chơi sẽ đăng ký" onChange={(e) => setInviteMail(e.target.value)} />
+              <button type="submit">{char.invite_email && !inviteMail.trim() ? 'Bỏ email' : 'Để sẵn'}</button>
+              {char.invite_email && <small className="muted">Đang chờ {char.invite_email} đăng nhập để nhận phiếu.</small>}
+            </form>
           )}
         </div>
         <button type="button" className={delArm ? 'danger' : ''} onClick={remove}>{delArm ? 'Bấm lần nữa để xoá hẳn' : 'Xoá phiếu'}</button>

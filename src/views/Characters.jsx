@@ -66,6 +66,7 @@ export default function Characters(props) {
     let rows;
     try { rows = online ? await cloud.list() : await cloud.cached(); }
     catch { rows = await cloud.cached(); }
+    if (rows.claimed) say(rows.claimed === 1 ? 'GM đã làm sẵn một phiếu cho bạn, phiếu đã về tài khoản này.' : `GM đã làm sẵn ${rows.claimed} phiếu cho bạn, phiếu đã về tài khoản này.`);
     // Bản nháp trên máy mới hơn thì hiện bản nháp
     const dmap = new Map(ds.filter(Boolean).map((d) => [d.id, d]));
     setCloudList(rows.map((r) => dmap.get(r.id) || r));
@@ -114,6 +115,15 @@ export default function Characters(props) {
     } catch (e) { say('Chưa giao được: ' + e.message, 'bad'); }
   };
 
+  const invite = async (c, email) => {
+    try {
+      await cloud.save(c);
+      await cloud.invite(c.id, email);
+      setOpen(null); await reload();
+      say(email.trim() ? `Đã để sẵn phiếu cho ${email.trim().toLowerCase()}. Người đó đăng nhập bằng email này là thấy phiếu.` : 'Đã bỏ email để sẵn.');
+    } catch (e) { say('Chưa lưu được: ' + (/invite_email/.test(e.message) ? 'cần chạy update-06.sql trên Supabase trước.' : e.message), 'bad'); }
+  };
+
   const resolve = async (d, keepMine) => {
     try {
       const remote = await cloud.fetchOne(d.id);
@@ -127,7 +137,7 @@ export default function Characters(props) {
 
   if (open) {
     return <Sheet key={open.id} {...props} char={open} onClose={() => { setOpen(null); reload(); }} onUpload={user && online && isLocal(open) ? upload : null}
-                  players={role === 'gm' && online && !isLocal(open) ? people.filter((p) => p.id !== user?.id) : null} onGive={give} />;
+                  players={role === 'gm' && online && !isLocal(open) ? people.filter((p) => p.id !== user?.id) : null} onGive={give} onInvite={invite} />;
   }
 
   return (
@@ -166,7 +176,7 @@ export default function Characters(props) {
         {(user ? cloudList : []).map((c) => (
           <button key={c.id} type="button" className="card" onClick={() => setOpen(prepare(c))}>
             <b>{c.name}</b>
-            <small>{[c.data?.truong, c.data?.cap ? 'cấp ' + c.data.cap : '', role === 'gm' && names[c.owner_id] ? 'của ' + names[c.owner_id] : ''].filter(Boolean).join(' · ') || 'chưa điền'}</small>
+            <small>{[c.data?.truong, c.data?.cap ? 'cấp ' + c.data.cap : '', role === 'gm' && c.invite_email ? 'để sẵn cho ' + c.invite_email : role === 'gm' && names[c.owner_id] ? 'của ' + names[c.owner_id] : ''].filter(Boolean).join(' · ') || 'chưa điền'}</small>
             {pending.has(c.id) && <small className="draft">chờ đồng bộ</small>}
           </button>
         ))}
