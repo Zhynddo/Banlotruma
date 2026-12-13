@@ -83,6 +83,10 @@ try:
         pg.click('text=+ Thêm người thân'); pg.get_by_label('Họ và tên', exact=False).nth(1).fill('Đồng Văn Ba')
         pg.get_by_role('tab', name='Dị năng').click(); pg.wait_for_timeout(200)
         pg.get_by_label('Trường (4.3)').select_option('Thông Linh Sư')
+        cards = pg.locator('.cs-stat').all_inner_texts()
+        check('kỹ năng nằm dưới ô chỉ số', len(cards) == 7 and 'Hán Nôm' in cards[3] and 'Cảm Âm' in cards[6] and 'Sức mạnh' in cards[0], str(cards)[:300])
+        pg.click('.chips >> text=Nhập · Xuất')
+        pg.get_by_label('Tiền riêng').fill('3 lượng bạc'); pg.get_by_label('Nợ (đang thiếu ai, bao nhiêu)').fill('nợ bà Tư 2 quan')
         for k, v in {'Lực': '10', 'Mẫn': '14', 'Thể': '14', 'Trí': '12', 'Tuệ': '16', 'Mị': '13', 'Vía': '15'}.items():
             pg.get_by_label('Điểm ' + k).fill(v)
         pg.get_by_label('Chỉ số chính').select_option('tue')
@@ -90,6 +94,8 @@ try:
         pg.wait_for_timeout(1600)
         st = api('/test/state'); ch = st['chars'][0] if st['chars'] else {}
         check('đã lưu lên server', ch.get('name') == 'Cô Ba Thông Linh' and ch['data']['stats']['tue'] == 16, json.dumps(ch)[:200])
+        check('chọn Tính theo cặp', sorted(ch['data']['luc_tinh']) == ['Nhập', 'Xuất'], str(ch['data']['luc_tinh']))
+        check('lưu tiền riêng và nợ', ch['data'].get('tien') == '3 lượng bạc' and ch['data'].get('no') == 'nợ bà Tư 2 quan')
         txt = pg.inner_text('.sheet')
         # Máu = 15 (tuổi 20) + mod Thể 2 = 17; AC = 10+2 = 12; Linh = (3+1+1+2) + 2*3 = 13; AR = 3+2=5; DC=8+2+3=13
         check('máu tối đa 17', 'Máu tối đa\n17' in txt)
@@ -375,7 +381,7 @@ try:
         check('chủ phiếu thấy nút mở phiếu để điền', hp2.locator('text=Mở phiếu của tôi để điền').count() == 1)
         hp2.click('text=Mở phiếu của tôi để điền'); hp2.wait_for_timeout(900)
         hp2.locator('.sheet').get_by_role('tab', name='Dị năng').click(); hp2.wait_for_timeout(200)
-        check('mở thẳng phiếu, tab Dị năng có ô để điền', hp2.locator('.csheet .cs-stat input').count() == 7 and hp2.locator('.csheet .cs-b').count() >= 20)
+        check('mở thẳng phiếu, tab Dị năng có ô để điền', hp2.locator('.csheet .cs-stat input[type=number]').count() == 7 and hp2.locator('.csheet .cs-b').count() >= 20)
         hp2.close()
         check('chân dung hiện trong hồ sơ', gp.evaluate("(() => { const i = document.querySelector('.cv-photo img'); return !!i && i.complete && i.naturalWidth > 0 })()"))
         gp.click('text=← Tất cả nhân vật'); gp.wait_for_timeout(300)

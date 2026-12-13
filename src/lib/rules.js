@@ -37,6 +37,8 @@ export const TINH_TRUONG = {
   'Tế Sư': ['Huyết', 'Hương'], 'Thông Linh Sư': ['Nhập', 'Xuất'], 'Khí Cụ Sư': ['Cổ', 'Kim'],
 };
 export const LUC_TINH = ['Âm', 'Dương', 'Khẩu', 'Thủ', 'Huyết', 'Hương', 'Khế', 'Trấn', 'Nhập', 'Xuất', 'Cổ', 'Kim'];
+// 12 Tính đi theo 6 cặp (mỗi Trường một cặp): chọn là chọn cả cặp
+export const TINH_CAP = [['Âm', 'Dương'], ['Khẩu', 'Thủ'], ['Khế', 'Trấn'], ['Huyết', 'Hương'], ['Nhập', 'Xuất'], ['Cổ', 'Kim']];
 export const MENH = ['Kim', 'Mộc', 'Thủy', 'Hỏa', 'Thổ'];
 
 const num = (v) => (v === '' || v == null || Number.isNaN(+v) ? null : +v);

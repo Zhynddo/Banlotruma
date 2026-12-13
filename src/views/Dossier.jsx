@@ -2,7 +2,7 @@
 //  1. Lý lịch: tờ sơ yếu lý lịch theo mẫu tự khai thông dụng (ai cũng xem được)
 //  2. Dị năng: phiếu chỉ số, phép, vía, phúc... (chỉ người đã đăng nhập mới xem)
 import { useState } from 'react';
-import { STATS, SKILLS, derive, fmt } from '../lib/rules.js';
+import { STATS, SKILLS, TINH_CAP, derive, fmt } from '../lib/rules.js';
 import { normalizeSheet } from '../lib/sheet.js';
 import { Img, Gallery } from './Media.jsx';
 import { useUi } from '../shell/ui.js';
@@ -116,11 +116,11 @@ function LyLich({ d, name }) {
     <>
       <Sec n={0} title="BẢN THÂN">
         <Lines rows={[
-          ['Họ và tên (chữ in hoa)', (d.ten || name || '').toLocaleUpperCase('vi')], ['Giới tính', d.gioi_tinh],
+          ['Họ và tên (chữ in hoa)', (d.ten || name || '').toLocaleUpperCase('vi')], ['Tên gọi khác', d.ten_khac], ['Giới tính', d.gioi_tinh],
           ['Sinh ngày', has(d.ngay_sinh) ? d.ngay_sinh : has(d.tuoi) ? d.tuoi + ' tuổi' : ''], ['Nơi sinh', d.noi_sinh],
           ['Nguyên quán', d.que_quan], ['Nơi đăng ký hộ khẩu thường trú', d.ho_khau], ['Chỗ ở hiện nay', d.noi_o],
           ['Dân tộc', d.dan_toc], ['Tôn giáo', d.ton_giao], ['Mệnh', d.menh], ['Trình độ văn hóa', d.trinh_do],
-          ['Nghề nghiệp', d.nghe], ['Ngày nhập môn', [d.ngay_nhap_mon, has(d.noi_nhap_mon) ? 'tại ' + d.noi_nhap_mon : ''].filter(has).join(' ')],
+          ['Nghề nghiệp', d.nghe],
           ['Sở trường', d.so_truong], ['Đặc điểm nhận dạng', d.ngoai_hinh],
         ]} />
       </Sec>
@@ -158,7 +158,7 @@ export function DiNang({ d, pack, own }) {
       <header className="ds-head">
         <div>
           <p className="ds-kick">Phiếu dị năng</p>
-          <h2>{d.ten || 'Chưa đặt tên'}</h2>
+          <h2>{d.ten || 'Chưa đặt tên'}{has(d.ten_khac) ? <small className="muted"> ({d.ten_khac})</small> : null}</h2>
           <p className="ds-line">{[d.truong, d.nhanh, has(d.cap) ? 'Cấp ' + d.cap : ''].filter(has).join(' · ') || 'Chưa chọn Trường'}</p>
         </div>
         {d.can && <div className="ds-can"><b>★ Căn: {d.can}</b>{d.can_duoc && <small>Được: {d.can_duoc}</small>}{d.can_mat && <small>Mất: {d.can_mat}</small>}</div>}
@@ -194,9 +194,10 @@ export function DiNang({ d, pack, own }) {
         <div className="ds-box">
           <h3>Căn cơ</h3>
           <p><span className="ds-k">Mệnh</span> {d.menh || '–'}</p>
-          <p><span className="ds-k">Lục Tính</span> {(d.luc_tinh || []).length ? (d.luc_tinh || []).map((t) => <span key={t} className="ds-chip">{t}</span>) : '–'}</p>
+          <p><span className="ds-k">Lục Tính</span> {(() => { const ps = TINH_CAP.filter((pr) => pr.some((t) => (d.luc_tinh || []).includes(t))); return ps.length ? ps.map((pr) => <span key={pr[0]} className="ds-chip">{pr.join(' · ')}</span>) : '–'; })()}</p>
           {has(d.duyen) && <p><span className="ds-k">Duyên</span> {d.duyen}</p>}
           {has(d.gioi) && <p><span className="ds-k">Giới</span> {d.gioi}</p>}
+          {(has(d.tien) || has(d.no)) && <p><span className="ds-k">Tiền riêng</span> {d.tien || '0'}{has(d.no) ? <> · <span className="muted">nợ</span> {d.no}</> : null}</p>}
           {skills.length > 0 && <p><span className="ds-k">Kỹ năng thạo</span> {skills.map((s) => <span key={s.k} className="ds-chip">{s.name} {fmt(x.skills[s.k])}</span>)}</p>}
         </div>
       </section>

@@ -4,13 +4,13 @@ export const SHEET_VERSION = 1;
 export const blankSheet = () => ({
   v: SHEET_VERSION,
   // Thông tin chung
-  ten: '', nguoi_choi: '', truong: '', nhanh: '', cap: 1, kinh_nghiem: 0,
+  ten: '', ten_khac: '', nguoi_choi: '', truong: '', nhanh: '', cap: 1, kinh_nghiem: 0,
   can: '', can_duoc: '', can_mat: '', duyen: '', gioi: '', menh: '', nghe: '',
   tuoi: null, tho: null, chi_so_chinh: '',
   // Sơ yếu lý lịch (theo mẫu tự khai thông dụng)
   gioi_tinh: '', que_quan: '', noi_o: '', ton_giao: '',
   ngay_sinh: '', noi_sinh: '', ho_khau: '', dan_toc: '', trinh_do: '', so_truong: '',
-  ngay_nhap_mon: '', noi_nhap_mon: '', khen_thuong: '', ky_luat: '',
+  khen_thuong: '', ky_luat: '',
   gia_dinh: [],   // [{ quan_he, ten, nam_sinh, nghe, noi_o }]
   qua_trinh: [],  // [{ tu, den, viec }]
   chan_dung: null,   // { path, thumb } trong kho hình
@@ -35,7 +35,7 @@ export const blankSheet = () => ({
   phep: [], // [{ id, chuan_bi }]
   // Tính năng, hành trang
   tinh_nang: '', ngo: '',
-  hanh_trang: '', phap_bao: '',
+  hanh_trang: '', phap_bao: '', tien: '', no: '',
   // Câu chuyện
   ngoai_hinh: '', ba_nguoi_thuong: '', mon_no: '', nguoi_da_khuat: '', vi_sao_thay_ma: '',
   tieu_su: '', an_oan: '', vu_ma: '', ghi_chu: '',
