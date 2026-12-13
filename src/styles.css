@@ -798,3 +798,85 @@ body { overflow: hidden; }
 
 /* Xuống dòng trong một ô Excel (Alt+Enter) vẫn giữ trong đoạn mô tả */
 .folio .text p, .tdoc-body p { white-space: pre-line; }
+
+/* ===== Sơ yếu lý lịch theo mẫu: quốc hiệu, ảnh 4×6 góc trái ===== */
+.cv-top { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: start; }
+.cv-top .cv-photo { width: 112px; aspect-ratio: 2 / 3; }
+.cv-photo > .cv-photo-edit { width: 100%; height: 100%; border: 0; aspect-ratio: auto; }
+.cv-nation { text-align: center; padding-right: 112px; }
+.cv-nation p { margin: 0; }
+.cv-qh { font-weight: 700; letter-spacing: .02em; font-size: 15px; }
+.cv-tn { font-weight: 700; font-size: 14px; }
+.cv-tn::after { content: ""; display: block; width: 11em; margin: 3px auto 0; border-bottom: 1px solid currentColor; }
+.cv-nation h2 { font-size: clamp(22px, 4.5vw, 32px); letter-spacing: .14em; margin: 18px 0 2px; color: var(--hot); }
+.cv-star { color: var(--accent); font-weight: 700; margin-top: 4px !important; }
+.cv-oath-h { text-align: center; font-size: 16px; letter-spacing: .06em; margin: 0 0 6px; color: var(--hot); }
+.cv-grid { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 15px; }
+.cv-grid th, .cv-grid td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+.cv-grid th { font-weight: 400; color: var(--dim); font-size: 13px; text-align: center; }
+.cv-grid td { color: var(--hot); }
+.nowrap { white-space: nowrap; }
+
+/* Bảng nhập nhiều dòng */
+.rows-edit { display: grid; gap: 6px; margin: 6px 0 10px; }
+.rows-edit-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) 44px; gap: 6px; padding: 6px; border: 1px dotted var(--line); }
+.rows-edit-row input { min-height: 36px; padding: 4px 6px; background: transparent; border: 0; border-bottom: 1px dotted var(--ink); color: var(--hot); }
+.rows-edit > button { justify-self: start; }
+
+/* Tab Lý lịch / Dị năng */
+.dtabs { display: flex; gap: 0; margin: 10px auto 0; max-width: 860px; border-bottom: 1px solid var(--line); }
+.dtabs button { flex: 1 1 0; min-height: 44px; border: 1px solid var(--line); border-bottom: 0; background: var(--bg); color: var(--dim); font-weight: 700; letter-spacing: .04em; }
+.dtabs button[aria-selected="true"] { background: var(--field); color: var(--hot); border-top: 3px solid var(--accent); }
+.dtabs + .cv, .dtabs + .ds { margin-top: 0; border-top: 0; }
+
+/* ===== Phiếu Dị năng ===== */
+.ds { background: var(--field); color: var(--hot); border: 1px solid var(--line); padding: clamp(14px, 3vw, 32px); margin: 14px auto 18px; max-width: 860px; display: grid; gap: 14px; }
+.ds-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; border-bottom: 2px solid var(--hot); padding-bottom: 10px; }
+.ds-head h2 { margin: 0; font-size: clamp(20px, 4vw, 28px); color: var(--hot); }
+.ds-kick { margin: 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.ds-line { margin: 2px 0 0; color: var(--ink); }
+.ds-can { display: flex; flex-direction: column; gap: 2px; max-width: 360px; font-size: 14px; color: var(--accent); }
+.ds-can small { color: var(--dim); }
+.ds-stats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.ds-stat { border: 1px solid var(--line); text-align: center; padding: 6px 2px; display: grid; gap: 2px; background: var(--bg); }
+.ds-stat.th { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ds-stat b { font-size: 22px; line-height: 1.1; }
+.ds-sn { font-size: 13px; color: var(--dim); }
+.ds-stat small { font-size: 11px; color: var(--dim); }
+.ds-vitals { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+.ds-vitals div { border: 1px solid var(--line); padding: 6px 8px; display: grid; }
+.ds-vitals small { color: var(--dim); font-size: 12px; } .ds-vitals b { font-size: 18px; }
+.ds-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ds-box { border: 1px solid var(--line); padding: 10px 12px; }
+.ds-box h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: .06em; color: var(--hot); }
+.ds-box p { margin: 4px 0; }
+.ds-k { display: inline-block; min-width: 6.5em; color: var(--dim); }
+.ds-chip { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border: 1px solid var(--line); font-size: 13px; }
+.ds-dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+.ds-dots i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.ds-dots i.on { background: var(--ink); }
+.ds-dots i.x { background: var(--accent); border-color: var(--accent); }
+.ds-spells { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 12px; }
+.ds-spells li { display: grid; padding: 4px 0 4px 10px; border-left: 3px solid var(--faint); }
+.ds-spells li.on { border-left-color: var(--accent); }
+.ds-spells small { color: var(--dim); }
+.ds-edit { display: block; }
+
+@media (max-width: 640px) {
+  .cv-top { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
+  .cv-top .cv-photo { width: 84px; font-size: 11px; }
+  .cv-nation { padding-right: 0; }
+  .cv-qh { font-size: 12px; } .cv-tn { font-size: 12px; }
+  .cv-nation h2 { margin-top: 10px; letter-spacing: .08em; }
+  .cv-grid.stack thead { display: none; }
+  .cv-grid.stack, .cv-grid.stack tbody, .cv-grid.stack tr, .cv-grid.stack td { display: block; width: 100%; }
+  .cv-grid.stack tr { border: 1px solid var(--line); margin-bottom: 6px; }
+  .cv-grid.stack td { border: 0; border-bottom: 1px dotted var(--faint); display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 6px; white-space: normal; }
+  .cv-grid.stack td::before { content: attr(data-l); color: var(--dim); font-size: 13px; }
+  .rows-edit-row { grid-template-columns: 1fr 44px; }
+  .rows-edit-row input { grid-column: 1; }
+  .rows-edit-row button { grid-column: 2; grid-row: 1; }
+  .ds-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ds-two { grid-template-columns: 1fr; }
+  .cv-sign-row { grid-template-columns: 1fr 1fr; font-size: 13px; }
+}

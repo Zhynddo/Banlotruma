@@ -29,6 +29,26 @@ function Out({ label, value, hint }) {
   return <div className="out"><span>{label}</span><b>{value ?? '–'}</b>{hint && <small>{hint}</small>}</div>;
 }
 
+// Bảng nhiều dòng (quan hệ gia đình, quá trình công tác): mỗi dòng là một nhóm ô, trên điện thoại xếp dọc
+function RowsEdit({ rows, cols, onChange, add }) {
+  const list = rows || [];
+  const blank = Object.fromEntries(cols.map(([k]) => [k, '']));
+  return (
+    <div className="rows-edit">
+      {list.map((r, i) => (
+        <div key={i} className="rows-edit-row">
+          {cols.map(([k, ph]) => (
+            <input key={k} value={r[k] ?? ''} placeholder={ph} aria-label={ph}
+                   onChange={(e) => onChange(list.map((y, j) => (j === i ? { ...y, [k]: e.target.value } : y)))} />
+          ))}
+          <button type="button" className="ghost" aria-label="Xoá dòng" onClick={() => onChange(list.filter((_, j) => j !== i))}>✕</button>
+        </div>
+      ))}
+      <button type="button" onClick={() => onChange([...list, blank])}>{add}</button>
+    </div>
+  );
+}
+
 export default function Sheet({ char, onClose, onUpload, online, pack, index, say }) {
   const [c, setC] = useState(char);
   const [status, setStatus] = useState(isLocal(char) ? 'Lưu trên máy này' : 'Đã đồng bộ');
@@ -37,6 +57,7 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
   const [peek, setPeek] = useState(null);
   const [delArm, setDelArm] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [tab, setTab] = useState('ly-lich');
   const latest = useRef(char);
   const timer = useRef(null);
   const saving = useRef(false);
@@ -184,21 +205,62 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
         </div>
       )}
 
-      <Paper kicker="Hồ sơ thầy pháp · phiếu nhân vật" title={c.name} sub="(tự khai)" photo={photo} badge={badge}
+      <div className="dtabs" role="tablist" aria-label="Phần hồ sơ">
+        <button type="button" role="tab" aria-selected={tab === 'ly-lich'} onClick={() => setTab('ly-lich')}>Lý lịch</button>
+        <button type="button" role="tab" aria-selected={tab === 'di-nang'} onClick={() => setTab('di-nang')}>Dị năng</button>
+      </div>
+
+      {tab === 'ly-lich' ? (
+      <Paper title={c.name} sub="(Tự khai)" photo={photo} badge={badge}
              sign={d.ten} date={c.updated_at} sealed={!!d.cong_khai}>
-        <Sec n={0} title="SƠ LƯỢC BẢN THÂN">
+        <Sec n={0} title="BẢN THÂN">
           <ol className="cv-lines edit">
             {L('Họ và tên', T('ten', 'tên nhân vật'))}
             {L('Giới tính', T('gioi_tinh'))}
+            {L('Sinh ngày', T('ngay_sinh', 'ví dụ: giờ Tý, mùng 5 tháng Chạp năm Giáp Ngọ'))}
             {L('Tuổi', <Num value={d.tuoi} min={8} onChange={set('tuoi')} />)}
-            {L('Thọ (10 + 10 × 1d8)', <Num value={d.tho} min={20} max={90} onChange={set('tho')} />)}
-            {L('Quê quán', T('que_quan'))}
-            {L('Nơi ở hiện nay', T('noi_o'))}
+            {L('Nơi sinh', T('noi_sinh'))}
+            {L('Nguyên quán', T('que_quan'))}
+            {L('Hộ khẩu thường trú', T('ho_khau'))}
+            {L('Chỗ ở hiện nay', T('noi_o'))}
+            {L('Dân tộc', T('dan_toc'))}
+            {L('Tôn giáo', T('ton_giao'))}
             {L('Mệnh (1.5)', <select value={d.menh} onChange={(e) => set('menh')(e.target.value)}>
                 <option value="">chưa chọn</option>{MENH.map((t) => <option key={t}>{t}</option>)}
               </select>)}
-            {L('Tôn giáo, đạo', T('ton_giao'))}
-            {L('Nghề nghiệp đời thường', T('nghe'))}
+            {L('Trình độ văn hóa', T('trinh_do'))}
+            {L('Nghề nghiệp', T('nghe'))}
+            {L('Ngày nhập môn', T('ngay_nhap_mon'))}
+            {L('Nơi nhập môn', T('noi_nhap_mon', 'chùa, miếu, thầy...'))}
+            {L('Sở trường', T('so_truong'))}
+          </ol>
+          <label className="cv-area"><span className="cv-k">Đặc điểm nhận dạng:</span>{A('ngoai_hinh')}</label>
+        </Sec>
+
+        <Sec n={1} title="QUAN HỆ GIA ĐÌNH">
+          <RowsEdit rows={d.gia_dinh} onChange={set('gia_dinh')} add="+ Thêm người thân"
+                    cols={[['quan_he', 'Quan hệ (bố, mẹ...)'], ['ten', 'Họ và tên'], ['nam_sinh', 'Năm sinh'], ['nghe', 'Nghề nghiệp'], ['noi_o', 'Nơi ở']]} />
+          <ol className="cv-lines edit">{L('Ba người tôi thương', T('ba_nguoi_thuong'))}</ol>
+        </Sec>
+
+        <Sec n={2} title="TÓM TẮT QUÁ TRÌNH HỌC TẬP VÀ CÔNG TÁC">
+          <RowsEdit rows={d.qua_trinh} onChange={set('qua_trinh')} add="+ Thêm mốc"
+                    cols={[['tu', 'Từ tháng, năm'], ['den', 'Đến tháng, năm'], ['viec', 'Làm gì? Ở đâu? Chức vụ gì?']]} />
+          <label className="cv-area"><span className="cv-k">Tự thuật (từ nhỏ tới nay):</span>{A('tieu_su')}</label>
+        </Sec>
+
+        <Sec n={3} title="KHEN THƯỞNG VÀ KỶ LUẬT">
+          <ol className="cv-lines edit">
+            {L('Khen thưởng', T('khen_thuong', 'Không'))}
+            {L('Kỷ luật', T('ky_luat', 'Không'))}
+          </ol>
+        </Sec>
+      </Paper>
+      ) : (
+      <article className="ds ds-edit">
+        <header className="ds-head"><div><p className="ds-kick">Phiếu dị năng</p><h2>{d.ten || c.name || 'Chưa đặt tên'}</h2></div></header>
+        <Sec n={0} title="CĂN CƠ">
+          <ol className="cv-lines edit">
             {L('Trường (4.3)', <select value={d.truong} onChange={(e) => update({ truong: e.target.value, nhanh: '' })}>
                 <option value="">chưa chọn</option>{TRUONG.map((t) => <option key={t}>{t}</option>)}
               </select>)}
@@ -210,6 +272,7 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
             {L('Căn (d20, 2.7)', <select value={d.can} onChange={(e) => { const en = cans.find((y) => y.name === e.target.value); update({ can: e.target.value, can_duoc: en?.data?.duoc || '', can_mat: en?.data?.mat || '' }); }}>
                 <option value="">chưa tung</option>{cans.map((e) => <option key={e.id} value={e.name}>{e.data?.d20}. {e.name}</option>)}
               </select>)}
+            {L('Thọ (10 + 10 × 1d8)', <Num value={d.tho} min={20} max={90} onChange={set('tho')} />)}
             {L('Duyên vào nghề', T('duyen', 'ai dẫn vào nghề'))}
             {L('Giới (điều kiêng)', T('gioi'))}
             {L('Người chơi', T('nguoi_choi'))}
@@ -220,22 +283,16 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
           {d.tuoi != null && d.tho != null && d.tuoi >= d.tho && <p className="msg bad">Tuổi đã chạm Thọ (2.5).</p>}
         </Sec>
 
-        <Sec n={1} title="QUAN HỆ – ÂN OÁN">
+        <Sec n={1} title="CHUYỆN ÂM DƯƠNG">
+          <label className="cv-area"><span className="cv-k">Vì sao tôi thấy được ma:</span>{A('vi_sao_thay_ma')}</label>
           <ol className="cv-lines edit">
-            {L('Ba người tôi thương', T('ba_nguoi_thuong'))}
             {L('Một món nợ chưa trả', T('mon_no'))}
             {L('Người đã khuất tôi chưa buông được', T('nguoi_da_khuat'))}
           </ol>
           <label className="cv-area"><span className="cv-k">Ân oán với người âm, thần thánh (nợ ai, lời hứa, hạn):</span>{A('an_oan')}</label>
         </Sec>
 
-        <Sec n={2} title="QUÁ TRÌNH BẢN THÂN">
-          <label className="cv-area"><span className="cv-k">Vì sao tôi thấy được ma:</span>{A('vi_sao_thay_ma')}</label>
-          <label className="cv-area"><span className="cv-k">Ngoại hình:</span>{A('ngoai_hinh')}</label>
-          <label className="cv-area"><span className="cv-k">Tiểu sử (từ nhỏ tới nay):</span>{A('tieu_su')}</label>
-        </Sec>
-
-        <Sec n={3} title="NĂNG LỰC CHUYÊN MÔN">
+        <Sec n={2} title="NĂNG LỰC CHUYÊN MÔN">
           <div className="outs">
             <Out label="Thông thạo" value={'+' + x.pb} />
             <Field label="Chỉ số chính">
@@ -334,7 +391,7 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
           <label className="cv-area"><span className="cv-k">Ngộ, ASI:</span>{A('ngo')}</label>
         </Sec>
 
-        <Sec n={4} title="SỨC KHOẺ – GIAO TRANH">
+        <Sec n={3} title="SỨC KHOẺ – GIAO TRANH">
           <div className="outs">
             <Out label="Máu tối đa" value={x.hpMax} hint={x.hpBase != null ? `gốc ${x.hpBase} theo tuổi + mod Thể` : 'cần Tuổi và Thể'} />
             <Field label="Máu hiện tại"><Num value={d.mau} onChange={set('mau')} /></Field>
@@ -381,7 +438,7 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
           </div>
         </Sec>
 
-        <Sec n={5} title="KHEN THƯỞNG – KỶ LUẬT">
+        <Sec n={4} title="PHÚC, THỌ, HẠN">
           <h4 className="cv-h4">Phúc <small className="muted">{d.phuc}/10</small></h4>
           <Dots n={10} filled={Array.from({ length: 10 }, (_, i) => i < d.phuc)} onToggle={(i) => set('phuc')(d.phuc === i + 1 ? i : i + 1)} label="Phúc" />
           {x.tuyetPhuc && <p className="msg bad">Tuyệt Phúc: xin keo không bao giờ ra Thánh (2.6).</p>}
@@ -391,16 +448,17 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
           </ol>
         </Sec>
 
-        <Sec n={6} title="TÀI SẢN, PHÁP BẢO">
+        <Sec n={5} title="TÀI SẢN, PHÁP BẢO">
           <label className="cv-area"><span className="cv-k">Pháp bảo (nhận chủ, bản mệnh, lần còn, tính nết):</span>{A('phap_bao')}</label>
           <label className="cv-area"><span className="cv-k">Hành trang, đồ lễ, tiền bạc:</span>{A('hanh_trang')}</label>
         </Sec>
 
-        <Sec n={7} title="GHI CHÉP RIÊNG (chỉ chủ phiếu và GM xem)">
+        <Sec n={6} title="GHI CHÉP RIÊNG (chỉ chủ phiếu và GM xem)">
           <label className="cv-area"><span className="cv-k">Vong đang theo vụ (tên thật, cách chết, muốn gì, Chấp, bằng chứng):</span>{A('vu_ma')}</label>
           <label className="cv-area"><span className="cv-k">Ghi chú khác:</span>{A('ghi_chu')}</label>
         </Sec>
-      </Paper>
+      </article>
+      )}
 
       <div className="row between sheet-bottom">
         <div className="row">

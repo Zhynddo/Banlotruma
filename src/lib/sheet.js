@@ -7,8 +7,12 @@ export const blankSheet = () => ({
   ten: '', nguoi_choi: '', truong: '', nhanh: '', cap: 1, kinh_nghiem: 0,
   can: '', can_duoc: '', can_mat: '', duyen: '', gioi: '', menh: '', nghe: '',
   tuoi: null, tho: null, chi_so_chinh: '',
-  // Sơ yếu lý lịch
+  // Sơ yếu lý lịch (theo mẫu tự khai thông dụng)
   gioi_tinh: '', que_quan: '', noi_o: '', ton_giao: '',
+  ngay_sinh: '', noi_sinh: '', ho_khau: '', dan_toc: '', trinh_do: '', so_truong: '',
+  ngay_nhap_mon: '', noi_nhap_mon: '', khen_thuong: '', ky_luat: '',
+  gia_dinh: [],   // [{ quan_he, ten, nam_sinh, nghe, noi_o }]
+  qua_trinh: [],  // [{ tu, den, viec }]
   chan_dung: null,   // { path, thumb } trong kho hình
   cong_khai: false,  // hiện hồ sơ trong mục Nhân vật cho mọi người xem
   // Thất Khiếu
@@ -46,7 +50,7 @@ export const normalizeSheet = (d) => {
     const arr = Array.isArray(d?.[k]) ? d[k] : [];
     out[k] = b[k].map((v, i) => (arr[i] === undefined ? v : arr[i]));
   }
-  for (const k of ['thao_chong', 'ky_nang_thao', 'ky_nang_doi', 'luc_tinh', 'phep', 'don_danh']) {
+  for (const k of ['thao_chong', 'ky_nang_thao', 'ky_nang_doi', 'luc_tinh', 'phep', 'don_danh', 'gia_dinh', 'qua_trinh']) {
     if (!Array.isArray(out[k])) out[k] = b[k];
   }
   out.v = SHEET_VERSION;

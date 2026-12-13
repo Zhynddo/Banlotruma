@@ -64,11 +64,16 @@ a{color:var(--blue-d)}
 .mode span{color:var(--mute);font-size:14px}
 h2.sec{font-family:var(--hand);font-weight:400;font-size:26px;color:var(--blue-d);margin:0 0 10px}
 .exams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.exam{padding:16px;text-align:left;position:relative;overflow:hidden;transition:transform .15s}
+.exam{padding:16px;text-align:left;position:relative;overflow:hidden;transition:transform .15s;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
 .exam:hover{transform:translateY(-2px);border-color:#a9cff1}
 .exam .no{font-family:var(--hand);font-size:34px;line-height:1;color:var(--blue)}
 .exam .tp{font-size:13px;color:var(--mute);margin:6px 0 10px;min-height:40px}
-.exam .best{font-size:13px;font-weight:600;color:var(--green)}
+.exam .best{font-size:13px;font-weight:600;color:var(--mute);margin-top:8px}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.st.new{background:#eef3f8;color:#5f7a96}
+.st.done{background:var(--green-l);color:#1d6b49}
+.st.doing{background:var(--amber-l);color:#8a5507}
+.exam.is-done{border-color:#bfe3cf}
 .exam::after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#fff6 0,#fff0 60%),linear-gradient(135deg,var(--peach),var(--lilac));opacity:.55}
 .resume{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;margin-bottom:22px;border-left:5px solid var(--amber)}
 .hist{margin-top:28px}
@@ -379,7 +384,13 @@ function petals(n){ let s=''; for(let i=0;i<n;i++){ s+=`<span class="petal" styl
 function renderHome(){
   const cur=load(LS_CUR,null), hist=load(LS_HIST,[]);
   const mode=ui.mode||'thi';
-  const best=(id)=>{ const h=hist.filter(x=>x.examId===id); return h.length?Math.max(...h.map(x=>x.score)):null };
+  const status=(id)=>{
+    const h=hist.filter(x=>x.examId===id);
+    if(cur&&!cur.endAt&&cur.examId===id) return `<span class="st doing">Đang làm dở</span>${h.length?`<div class="best">Đã nộp ${h.length} lần · cao nhất ${Math.max(...h.map(x=>x.score))}/7</div>`:''}`;
+    if(!h.length) return `<span class="st new">Chưa làm</span>`;
+    const last=new Date(h[0].at).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'});
+    return `<span class="st done">✓ Đã làm ${h.length} lần</span><div class="best">Cao nhất ${Math.max(...h.map(x=>x.score))}/7 · gần nhất ${last}</div>`;
+  };
   return `
   <header class="sky">${skyScene(300)}${petals(12)}
     <div class="wrap inner hero">
@@ -400,11 +411,10 @@ function renderHome(){
     </div>
     <h2 class="sec">Chọn đề</h2>
     <div class="exams">
-      ${DATA.exams.map(e=>{const b=best(e.id);return `<button class="card exam" data-start="${e.id}">
+      ${DATA.exams.map(e=>{const d=hist.some(x=>x.examId===e.id);return `<button class="card exam ${d?'is-done':''}" data-start="${e.id}">
         <div class="no">Đề ${e.id}</div>
         <div class="tp">${esc(e.topics)}</div>
-        <span class="pill">${e.passages.length} bài đọc · 46 câu</span>
-        ${b!=null?`<div class="best" style="margin-top:8px">Cao nhất: ${b}/7</div>`:''}
+        ${status(e.id)}
       </button>`}).join('')}
     </div>
     <section class="hist">

@@ -29,7 +29,7 @@ function Card({ href, photo, name, line, can }) {
   );
 }
 
-export default function People({ pack, setPack, online, role, say, path, nav }) {
+export default function People({ pack, setPack, online, user, role, say, path, nav }) {
   const gm = role === 'gm';
   const [pcs, setPcs] = useState(null);
   const [q, setQ] = useState('');
@@ -45,7 +45,7 @@ export default function People({ pack, setPack, online, role, say, path, nav }) 
         .catch(() => { if (!stop) setPcs((p) => p || []); });
     } else setPcs((p) => p || []);
     return () => { stop = true; };
-  }, [online]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [online, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const npcs = useMemo(() => pack.entries.filter((e) => e.type === 'npc' && (gm || e.status !== 'draft')), [pack, gm]);
   const people = useMemo(() => {
@@ -71,7 +71,7 @@ export default function People({ pack, setPack, online, role, say, path, nav }) 
     return (
       <section>
         <p><a href="#nhan-vat">← Tất cả nhân vật</a></p>
-        {c ? <PcDossier char={c} player={c.player} /> : <p className="muted">{pcs === null ? 'Đang tải hồ sơ...' : 'Hồ sơ này không còn công khai, hoặc chưa tải được khi offline.'}</p>}
+        {c ? <PcDossier char={c} user={user} pack={pack} /> : <p className="muted">{pcs === null ? 'Đang tải hồ sơ...' : 'Hồ sơ này không còn công khai, hoặc chưa tải được khi offline.'}</p>}
       </section>
     );
   }
