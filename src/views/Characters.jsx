@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { auth, config } from '../lib/api.js';
 import { local, cloud, drafts, isLocal, prepare } from '../lib/characters.js';
 import Sheet from './Sheet.jsx';
@@ -50,7 +50,7 @@ function AuthBox({ online, say }) {
 }
 
 export default function Characters(props) {
-  const { online, user, role, say, conflicts, setConflicts } = props;
+  const { online, user, role, say, conflicts, setConflicts, path } = props;
   const [cloudList, setCloudList] = useState([]);
   const [localList, setLocalList] = useState([]);
   const [names, setNames] = useState({});
@@ -75,6 +75,15 @@ export default function Characters(props) {
   }, [user, online, role]);
 
   useEffect(() => { reload(); }, [reload]);
+
+  // Mở thẳng một phiếu từ đường dẫn #phieu/<mã phiếu> (ví dụ bấm từ hồ sơ công khai)
+  const want = path?.[0];
+  const opened = useRef(null);
+  useEffect(() => {
+    if (!want || open || opened.current === want) return;
+    const c = cloudList.find((y) => y.id === want) || localList.find((y) => y.id === want);
+    if (c) { opened.current = want; setOpen(prepare(c)); }
+  }, [want, cloudList, localList]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const create = async () => {
     try {

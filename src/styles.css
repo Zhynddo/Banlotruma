@@ -880,3 +880,57 @@ body { overflow: hidden; }
   .ds-two { grid-template-columns: 1fr; }
   .cv-sign-row { grid-template-columns: 1fr 1fr; font-size: 13px; }
 }
+
+/* ===== Phiếu Dị năng dạng character sheet (ô để điền) ===== */
+.csheet { display: grid; gap: 12px; }
+.cs-head { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 12px; align-items: end; border-bottom: 2px solid var(--hot); padding-bottom: 10px; }
+.cs-name h2 { margin: 0; font-size: clamp(20px, 4vw, 28px); color: var(--hot); border-bottom: 1px solid var(--line); }
+.cs-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cs-can { margin: 0; padding: 6px 10px; border: 1px solid var(--accent); color: var(--hot); font-size: 14px; }
+.cs-can b { color: var(--accent); }
+.cs-b { display: flex; flex-direction: column-reverse; gap: 2px; border: 1px solid var(--line); padding: 4px 8px 3px; background: var(--bg); min-width: 0; }
+.cs-b > span { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
+.cs-b input, .cs-b select, .cs-b textarea { width: 100%; min-height: 34px; border: 0; border-bottom: 1px dotted var(--line); background: transparent; color: var(--hot); padding: 2px 0; font-size: 16px; }
+.cs-b textarea { min-height: 5em; resize: vertical; }
+.cs-b input:focus, .cs-b select:focus, .cs-b textarea:focus { outline: none; border-bottom: 2px solid var(--ink); background: var(--sel); }
+.cs-b.big input { font-size: 26px; font-weight: 700; text-align: center; }
+.cs-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.cs-col { display: grid; gap: 10px; min-width: 0; }
+.cs-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.cs-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.csheet .out { border: 1px solid var(--line); background: var(--bg); text-align: center; min-height: 0; padding: 4px 6px; }
+.csheet .out span { font-size: 12px; }
+.csheet .out b { font-size: 24px; }
+.cs-trio .out:first-child { border-width: 2px; border-radius: 0 0 45% 45% / 0 0 22% 22%; }
+.cs-stats { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.cs-stat { display: grid; grid-template-columns: 1fr auto 64px; align-items: center; gap: 8px; border: 1px solid var(--line); padding: 4px 8px; background: var(--bg); }
+.cs-stat.main { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.cs-sn { font-weight: 700; color: var(--hot); }
+.cs-mod { font-size: 24px; color: var(--hot); min-width: 2.2em; text-align: center; }
+.cs-stat input { width: 64px; min-height: 34px; text-align: center; border: 1px solid var(--line); border-radius: 18px; background: var(--field); color: var(--hot); }
+.cs-stat small { grid-column: 1 / -1; color: var(--dim); font-size: 11px; }
+.cs-box { border: 1px solid var(--line); padding: 8px 10px; min-width: 0; }
+.cs-box > h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--hot); text-align: center; border-bottom: 1px solid var(--faint); padding-bottom: 4px; }
+.cs-box > textarea { width: 100%; min-height: 6em; border: 0; background: repeating-linear-gradient(to bottom, transparent 0 calc(1.5em - 1px), var(--faint) calc(1.5em - 1px) 1.5em); background-attachment: local; line-height: 1.5em; color: var(--hot); resize: vertical; }
+.cs-box .cs-b + .cs-b { margin-top: 6px; }
+.cs-list { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.cs-list li, .cs-list label { display: flex; align-items: center; gap: 6px; min-height: 30px; }
+.cs-list input[type=checkbox] { width: 18px; height: 18px; margin: 0; }
+.cs-num { display: inline-block; min-width: 2.4em; text-align: center; border-bottom: 1px solid var(--line); color: var(--hot); font-weight: 700; }
+.cs-k { margin: 6px 0 2px; color: var(--dim); font-size: 13px; }
+.cs-hp .cs-b.big, .cs-hp .out { min-height: 64px; }
+.cs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cs-private { border-style: dashed; }
+.csheet .dots button { width: 32px; height: 32px; min-height: 32px; }
+@media (max-width: 980px) { .cs-cols { grid-template-columns: 1fr 1fr; } .cs-cols > .cs-col:last-child { grid-column: 1 / -1; } }
+@media (max-width: 640px) {
+  .cs-head { grid-template-columns: 1fr; }
+  .cs-boxes { grid-template-columns: 1fr 1fr; }
+  .cs-cols { grid-template-columns: 1fr; }
+  .cs-stats { grid-template-columns: 1fr 1fr; }
+  .cs-stat { grid-template-columns: 1fr auto; }
+  .cs-stat input { grid-column: 1 / -1; width: 100%; }
+  .cs-two { grid-template-columns: 1fr; }
+  .cs-trio .out b { font-size: 20px; }
+}
+.dossier-own { max-width: 860px; margin: 8px auto 0; text-align: right; }

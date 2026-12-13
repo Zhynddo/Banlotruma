@@ -25,6 +25,10 @@ function Dots({ n, filled, onToggle, label, lostStyle }) {
     </div>
   );
 }
+// Ô có nhãn kiểu character sheet: nhãn nhỏ phía trên, ô nhập to phía dưới
+function B({ label, children, big }) {
+  return <label className={'cs-b' + (big ? ' big' : '')}><span>{label}</span>{children}</label>;
+}
 function Out({ label, value, hint }) {
   return <div className="out"><span>{label}</span><b>{value ?? '–'}</b>{hint && <small>{hint}</small>}</div>;
 }
@@ -257,99 +261,182 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
         </Sec>
       </Paper>
       ) : (
-      <article className="ds ds-edit">
-        <header className="ds-head"><div><p className="ds-kick">Phiếu dị năng</p><h2>{d.ten || c.name || 'Chưa đặt tên'}</h2></div></header>
-        <Sec n={0} title="CĂN CƠ">
-          <ol className="cv-lines edit">
-            {L('Trường (4.3)', <select value={d.truong} onChange={(e) => update({ truong: e.target.value, nhanh: '' })}>
-                <option value="">chưa chọn</option>{TRUONG.map((t) => <option key={t}>{t}</option>)}
-              </select>)}
-            {L('Nhánh (từ cấp 3)', <select value={d.nhanh} onChange={(e) => set('nhanh')(e.target.value)} disabled={!d.truong}>
-                <option value="">chưa chọn</option>{(NHANH[d.truong] || []).map((t) => <option key={t}>{t}</option>)}
-              </select>)}
-            {L('Cấp bậc', <Num value={d.cap} min={1} max={20} onChange={set('cap')} />)}
-            {L('Kinh nghiệm', <Num value={d.kinh_nghiem} min={0} onChange={set('kinh_nghiem')} />)}
-            {L('Căn (d20, 2.7)', <select value={d.can} onChange={(e) => { const en = cans.find((y) => y.name === e.target.value); update({ can: e.target.value, can_duoc: en?.data?.duoc || '', can_mat: en?.data?.mat || '' }); }}>
-                <option value="">chưa tung</option>{cans.map((e) => <option key={e.id} value={e.name}>{e.data?.d20}. {e.name}</option>)}
-              </select>)}
-            {L('Thọ (10 + 10 × 1d8)', <Num value={d.tho} min={20} max={90} onChange={set('tho')} />)}
-            {L('Duyên vào nghề', T('duyen', 'ai dẫn vào nghề'))}
-            {L('Giới (điều kiêng)', T('gioi'))}
-            {L('Người chơi', T('nguoi_choi'))}
-          </ol>
-          {d.can && (
-            <dl className="kv"><div><dt>Căn được</dt><dd>{d.can_duoc || canEntry?.data?.duoc}</dd></div><div><dt>Căn mất</dt><dd>{d.can_mat || canEntry?.data?.mat}</dd></div></dl>
-          )}
-          {d.tuoi != null && d.tho != null && d.tuoi >= d.tho && <p className="msg bad">Tuổi đã chạm Thọ (2.5).</p>}
-        </Sec>
+      <article className="ds ds-edit csheet">
+        {/* ---- Đầu phiếu: tên và các ô căn cơ ---- */}
+        <header className="cs-head">
+          <div className="cs-name">
+            <p className="ds-kick">Phiếu dị năng</p>
+            <h2>{d.ten || c.name || 'Chưa đặt tên'}</h2>
+            <small className="muted">Tên sửa ở tab Lý lịch</small>
+          </div>
+          <div className="cs-boxes">
+            <B label="Trường (4.3)"><select value={d.truong} onChange={(e) => update({ truong: e.target.value, nhanh: '' })}>
+              <option value="">chưa chọn</option>{TRUONG.map((t) => <option key={t}>{t}</option>)}
+            </select></B>
+            <B label="Nhánh (từ cấp 3)"><select value={d.nhanh} onChange={(e) => set('nhanh')(e.target.value)} disabled={!d.truong}>
+              <option value="">chưa chọn</option>{(NHANH[d.truong] || []).map((t) => <option key={t}>{t}</option>)}
+            </select></B>
+            <B label="Cấp bậc"><Num value={d.cap} min={1} max={20} onChange={set('cap')} /></B>
+            <B label="Kinh nghiệm"><Num value={d.kinh_nghiem} min={0} onChange={set('kinh_nghiem')} /></B>
+            <B label="Căn (d20, 2.7)"><select value={d.can} onChange={(e) => { const en = cans.find((y) => y.name === e.target.value); update({ can: e.target.value, can_duoc: en?.data?.duoc || '', can_mat: en?.data?.mat || '' }); }}>
+              <option value="">chưa tung</option>{cans.map((e) => <option key={e.id} value={e.name}>{e.data?.d20}. {e.name}</option>)}
+            </select></B>
+            <B label="Người chơi"><input value={d.nguoi_choi ?? ''} onChange={(e) => set('nguoi_choi')(e.target.value)} /></B>
+          </div>
+        </header>
+        {d.can && <p className="cs-can"><b>★ {d.can}</b> · Được: {d.can_duoc || canEntry?.data?.duoc || '–'} · Mất: {d.can_mat || canEntry?.data?.mat || '–'}</p>}
 
-        <Sec n={1} title="CHUYỆN ÂM DƯƠNG">
-          <label className="cv-area"><span className="cv-k">Vì sao tôi thấy được ma:</span>{A('vi_sao_thay_ma')}</label>
-          <ol className="cv-lines edit">
-            {L('Một món nợ chưa trả', T('mon_no'))}
-            {L('Người đã khuất tôi chưa buông được', T('nguoi_da_khuat'))}
-          </ol>
-          <label className="cv-area"><span className="cv-k">Ân oán với người âm, thần thánh (nợ ai, lời hứa, hạn):</span>{A('an_oan')}</label>
-        </Sec>
-
-        <Sec n={2} title="NĂNG LỰC CHUYÊN MÔN">
-          <div className="outs">
-            <Out label="Thông thạo" value={'+' + x.pb} />
-            <Field label="Chỉ số chính">
-              <select value={d.chi_so_chinh} onChange={(e) => set('chi_so_chinh')(e.target.value)}>
+        <div className="cs-cols">
+          {/* ---- Cột 1: Thất Khiếu, cứu, kỹ năng ---- */}
+          <div className="cs-col">
+            <div className="cs-row2">
+              <Out label="Thông thạo" value={'+' + x.pb} />
+              <B label="Chỉ số chính"><select value={d.chi_so_chinh} onChange={(e) => set('chi_so_chinh')(e.target.value)}>
                 <option value="">chưa chọn</option>{STATS.filter((s) => s.k !== 'via').map((s) => <option key={s.k} value={s.k}>{s.name}</option>)}
-              </select>
-            </Field>
-          </div>
-          <table className="grid stats">
-            <caption className="cv-cap">Bảng 1. Thất Khiếu</caption>
-            <thead><tr><th>Chỉ số</th><th>Điểm</th><th>Mod</th><th>Thạo chống</th><th>Saving throw</th></tr></thead>
-            <tbody>
+              </select></B>
+            </div>
+            <section className="cs-stats" aria-label="Thất Khiếu">
               {STATS.map((s) => (
-                <tr key={s.k}>
-                  <th scope="row">{s.name}<small> {s.group}</small></th>
-                  <td><Num value={d.stats[s.k]} min={1} max={30} onChange={(v) => setStat(s.k, v)} aria-label={'Điểm ' + s.name} /></td>
-                  <td className="num">{fmt(x.mods[s.k])}{s.k === 'via' && x.lost ? <small> (gốc {fmt(x.viaGoc)})</small> : null}</td>
-                  <td><input type="checkbox" checked={d.thao_chong.includes(s.k)} onChange={() => toggleIn('thao_chong', s.k)} aria-label={'Thạo chống ' + s.name} /></td>
-                  <td className="num">{fmt(x.saves[s.k])}</td>
-                </tr>
+                <div key={s.k} className={'cs-stat' + (d.chi_so_chinh === s.k ? ' main' : '')}>
+                  <span className="cs-sn">{s.name}</span>
+                  <b className="cs-mod">{fmt(x.mods[s.k])}</b>
+                  <Num value={d.stats[s.k]} min={1} max={30} onChange={(v) => setStat(s.k, v)} aria-label={'Điểm ' + s.name} />
+                  {s.k === 'via' && x.lost ? <small>gốc {fmt(x.viaGoc)}</small> : null}
+                </div>
               ))}
-            </tbody>
-          </table>
-          <p className="muted small">Vía càng cao, vía càng nhẹ. Mỗi vía mất: mod Vía +1, tối đa +5 (2.2).</p>
-          <details className="cv-more">
-            <summary>Bảng 2. Kỹ năng</summary>
-            <table className="grid">
-              <thead><tr><th>Kỹ năng</th><th>Thạo</th><th>Gấp đôi</th><th>Tổng</th></tr></thead>
-              <tbody>
-                {SKILLS.map((s) => (
-                  <tr key={s.k}>
-                    <th scope="row">{s.name}<small> {STATS.find((y) => y.k === s.stat).name}</small></th>
-                    <td><input type="checkbox" checked={d.ky_nang_thao.includes(s.k)} onChange={() => toggleIn('ky_nang_thao', s.k)} aria-label={'Thạo ' + s.name} /></td>
-                    <td><input type="checkbox" checked={d.ky_nang_doi.includes(s.k)} disabled={!d.ky_nang_thao.includes(s.k)} onChange={() => toggleIn('ky_nang_doi', s.k)} aria-label={'Gấp đôi ' + s.name} /></td>
-                    <td className="num">{fmt(x.skills[s.k])}</td>
-                  </tr>
+            </section>
+            <section className="cs-box">
+              <h3>Cứu (saving throw)</h3>
+              <ul className="cs-list">
+                {STATS.map((s) => (
+                  <li key={s.k}><label><input type="checkbox" checked={d.thao_chong.includes(s.k)} onChange={() => toggleIn('thao_chong', s.k)} aria-label={'Thạo chống ' + s.name} />
+                    <span className="cs-num">{fmt(x.saves[s.k])}</span> {s.name}</label></li>
                 ))}
-              </tbody>
-            </table>
-            <label className="cv-area"><span className="cv-k">Thông thạo khác, ngôn ngữ:</span>{A('thong_thao_khac')}</label>
-          </details>
+              </ul>
+            </section>
+            <section className="cs-box">
+              <h3>Kỹ năng <small className="muted">ô 1: thạo · ô 2: gấp đôi</small></h3>
+              <ul className="cs-list">
+                {SKILLS.map((s) => (
+                  <li key={s.k}>
+                    <input type="checkbox" checked={d.ky_nang_thao.includes(s.k)} onChange={() => toggleIn('ky_nang_thao', s.k)} aria-label={'Thạo ' + s.name} />
+                    <input type="checkbox" checked={d.ky_nang_doi.includes(s.k)} disabled={!d.ky_nang_thao.includes(s.k)} onChange={() => toggleIn('ky_nang_doi', s.k)} aria-label={'Gấp đôi ' + s.name} />
+                    <span className="cs-num">{fmt(x.skills[s.k])}</span> {s.name} <small className="muted">({STATS.find((y) => y.k === s.stat).name})</small>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="cs-box">
+              <h3>Thông thạo khác, ngôn ngữ</h3>
+              <textarea aria-label="Thông thạo khác, ngôn ngữ" value={d.thong_thao_khac ?? ''} onChange={(e) => set('thong_thao_khac')(e.target.value)} />
+            </section>
+          </div>
 
-          <h4 className="cv-h4">Linh pháp</h4>
-          <div className="outs">
-            <Out label="Linh tối đa" value={x.linhMax} hint={x.linhMax == null ? 'cần chỉ số và chỉ số chính' : '4.1'} />
-            <Field label="Linh hiện tại"><Num value={d.linh} onChange={set('linh')} /></Field>
-            <Field label="Linh cộng thêm"><Num value={d.linh_them} onChange={set('linh_them')} /></Field>
-            <Out label="AR linh thuật" value={fmt(x.ar)} />
-            <Out label="DC" value={x.dc} />
-            <Out label="Phép chuẩn bị" value={x.phepNgay != null ? `${prepared}/${x.phepNgay}` : prepared} />
+          {/* ---- Cột 2: giao tranh, máu, hồn vía ---- */}
+          <div className="cs-col">
+            <section className="cs-trio">
+              <Out label="AC" value={x.ac} hint="10 + Mẫn + đồ" />
+              <Out label="Initiative" value={fmt(x.mods.man)} />
+              <B label="Di chuyển (ft)"><Num value={d.di_chuyen} onChange={set('di_chuyen')} /></B>
+            </section>
+            <section className="cs-box cs-hp">
+              <h3>Máu</h3>
+              <div className="cs-row2">
+                <Out label="Máu tối đa" value={x.hpMax} hint={x.hpBase != null ? `gốc ${x.hpBase} + mod Thể` : 'cần Tuổi và Thể'} />
+                <B label="Máu hiện tại" big><Num value={d.mau} onChange={set('mau')} /></B>
+                <B label="Máu ảo"><Num value={d.mau_ao} min={0} onChange={set('mau_ao')} /></B>
+                <B label="Máu cộng thêm"><Num value={d.mau_them} onChange={set('mau_them')} /></B>
+              </div>
+              <p className="small">Tình trạng: <b>{tinhTrang || '–'}</b></p>
+              <label className="check small"><input type="checkbox" checked={d.thien_on_mau} onChange={(e) => set('thien_on_mau')(e.target.checked)} /> Trường thọ: cộng mod Thể thêm lần nữa</label>
+              <B label="Đồ hộ thân (+AC)"><Num value={d.ac_do} onChange={set('ac_do')} /></B>
+            </section>
+            <section className="cs-box">
+              <h3>Hồn vía</h3>
+              <p className="cs-k">Bảy vía <small className="muted">(bấm vía đã mất)</small></p>
+              <Dots n={7} filled={d.via_mat} onToggle={(i) => flip('via_mat', i)} label="Vía đã mất" lostStyle />
+              {d.via_mat.map((m, i) => m && (
+                <B key={i} label={`Hậu quả vía ${i + 1}`}><input value={d.via_hau_qua[i]} onChange={(e) => update({ via_hau_qua: d.via_hau_qua.map((v, j) => (j === i ? e.target.value : v)) })} /></B>
+              ))}
+              {x.lost >= 7 && <p className="msg bad">Mất vía thứ 7: còn 49 ngày để làm lễ gọi vía (2.2).</p>}
+              <div className="cs-row2">
+                <div><p className="cs-k">Ba hồn</p><Dots n={3} filled={d.hon_mat} onToggle={(i) => flip('hon_mat', i)} label="Hồn đã mất" lostStyle /></div>
+                <div><p className="cs-k">Death save đạt</p><Dots n={3} filled={[0, 1, 2].map((i) => i < d.death_ok)} onToggle={(i) => set('death_ok')(d.death_ok === i + 1 ? i : i + 1)} label="Death save thành công" /></div>
+              </div>
+              <div className="cs-row2">
+                <Out label="Trấn Vía" value={fmt(x.tranVia)} hint="d20 + Tuệ" />
+                <Out label="Át Vía" value={fmt(x.skills['at-via'])} hint="d20 + Mị" />
+              </div>
+            </section>
+            <section className="cs-box">
+              <h3>Phúc <small className="muted">{d.phuc}/10</small></h3>
+              <Dots n={10} filled={Array.from({ length: 10 }, (_, i) => i < d.phuc)} onToggle={(i) => set('phuc')(d.phuc === i + 1 ? i : i + 1)} label="Phúc" />
+              {x.tuyetPhuc && <p className="msg bad">Tuyệt Phúc: xin keo không bao giờ ra Thánh (2.6).</p>}
+              <div className="cs-row2">
+                <B label="Thọ (10 + 10 × 1d8)"><Num value={d.tho} min={20} max={90} onChange={set('tho')} /></B>
+                <B label="Năm thọ đã hao"><Num value={d.tho_hao} min={0} onChange={set('tho_hao')} /></B>
+              </div>
+              <B label="Hạn sắp tới"><input value={d.han ?? ''} onChange={(e) => set('han')(e.target.value)} /></B>
+              {d.tuoi != null && d.tho != null && d.tuoi >= d.tho && <p className="msg bad">Tuổi đã chạm Thọ (2.5).</p>}
+            </section>
           </div>
-          <p className="cv-k">Lục Tính:</p>
-          <div className="chips">
-            {LUC_TINH.map((t) => <button key={t} type="button" aria-pressed={d.luc_tinh.includes(t)} onClick={() => toggleIn('luc_tinh', t)}>{t}</button>)}
-            {d.truong && <button type="button" className="ghost" onClick={() => update({ luc_tinh: [...new Set([...d.luc_tinh, ...TINH_TRUONG[d.truong]])] })}>+ tính của {d.truong}</button>}
+
+          {/* ---- Cột 3: linh pháp, Lục Tính, tính năng ---- */}
+          <div className="cs-col">
+            <section className="cs-box">
+              <h3>Linh pháp</h3>
+              <div className="cs-row2">
+                <Out label="Linh tối đa" value={x.linhMax} hint={x.linhMax == null ? 'cần chỉ số chính' : '4.1'} />
+                <B label="Linh hiện tại" big><Num value={d.linh} onChange={set('linh')} /></B>
+                <B label="Linh cộng thêm"><Num value={d.linh_them} onChange={set('linh_them')} /></B>
+                <Out label="AR linh thuật" value={fmt(x.ar)} />
+                <Out label="DC" value={x.dc} />
+                <Out label="Phép chuẩn bị" value={x.phepNgay != null ? `${prepared}/${x.phepNgay}` : prepared} />
+              </div>
+            </section>
+            <section className="cs-box">
+              <h3>Lục Tính</h3>
+              <div className="chips">
+                {LUC_TINH.map((t) => <button key={t} type="button" aria-pressed={d.luc_tinh.includes(t)} onClick={() => toggleIn('luc_tinh', t)}>{t}</button>)}
+                {d.truong && <button type="button" className="ghost" onClick={() => update({ luc_tinh: [...new Set([...d.luc_tinh, ...TINH_TRUONG[d.truong]])] })}>+ tính của {d.truong}</button>}
+              </div>
+            </section>
+            <section className="cs-box">
+              <h3>Duyên, Giới</h3>
+              <B label="Duyên vào nghề"><input value={d.duyen ?? ''} placeholder="ai dẫn vào nghề" onChange={(e) => set('duyen')(e.target.value)} /></B>
+              <B label="Giới (điều kiêng)"><input value={d.gioi ?? ''} onChange={(e) => set('gioi')(e.target.value)} /></B>
+            </section>
+            <section className="cs-box">
+              <h3>Tính năng Trường, Nhánh</h3>
+              <textarea aria-label="Tính năng Trường và Nhánh" placeholder="ghi cả số lần dùng" value={d.tinh_nang ?? ''} onChange={(e) => set('tinh_nang')(e.target.value)} />
+            </section>
+            <section className="cs-box">
+              <h3>Ngộ, ASI</h3>
+              <textarea aria-label="Ngộ, ASI" value={d.ngo ?? ''} onChange={(e) => set('ngo')(e.target.value)} />
+            </section>
           </div>
-          <p className="cv-k">Sổ phép đã chép:</p>
+        </div>
+
+        {/* ---- Đòn đánh ---- */}
+        <section className="cs-box">
+          <h3>Đòn đánh</h3>
+          <div className="attacks">
+            {d.don_danh.map((a, i) => (
+              <div key={i} className="attack">
+                {['ten', 'ar', 'sat_thuong', 'loai'].map((k) => (
+                  <input key={k} value={a[k]} placeholder={{ ten: 'Tên', ar: 'AR', sat_thuong: 'Sát thương', loai: 'Loại (Dương, Âm...)' }[k]} aria-label={k}
+                         onChange={(e) => update({ don_danh: d.don_danh.map((y, j) => (j === i ? { ...y, [k]: e.target.value } : y)) })} />
+                ))}
+                <button type="button" className="ghost" aria-label="Xoá đòn" onClick={() => update({ don_danh: d.don_danh.filter((_, j) => j !== i) })}>✕</button>
+              </div>
+            ))}
+            <button type="button" onClick={() => update({ don_danh: [...d.don_danh, { ten: '', ar: '', sat_thuong: '', loai: '' }] })}>+ Thêm đòn</button>
+          </div>
+        </section>
+
+        {/* ---- Sổ phép ---- */}
+        <section className="cs-box">
+          <h3>Sổ phép <small className="muted">{spellsKnown.length} phép · chuẩn bị {prepared}{x.phepNgay != null ? '/' + x.phepNgay : ''}</small></h3>
           <div className="searchbar">
             <label htmlFor="sq" className="sr">Thêm phép</label>
             <input id="sq" type="search" value={spellQ} onChange={(e) => setSpellQ(e.target.value)} placeholder="tìm phép để chép thêm..." autoComplete="off" />
@@ -368,18 +455,17 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
             </div>
           )}
           <table className="grid">
-            <caption className="cv-cap">Bảng 3. Phép đã chép</caption>
-            <thead><tr><th>Phép</th><th>Bậc</th><th>Giá</th><th>Chuẩn bị</th><th></th></tr></thead>
+            <thead><tr><th>Chuẩn bị</th><th>Phép</th><th>Bậc</th><th>Giá</th><th></th></tr></thead>
             <tbody>
               {spellsKnown.length === 0 && <tr><td colSpan={5} className="muted">Chưa chép phép nào.</td></tr>}
               {spellsKnown.map((p) => {
                 const miss = [].concat(p.e.data?.tinh || []).filter((t) => !d.luc_tinh.includes(t));
                 return (
                   <tr key={p.id}>
+                    <td><input type="checkbox" checked={!!p.chuan_bi} aria-label={'Chuẩn bị ' + p.e.name} onChange={() => update({ phep: d.phep.map((y) => (y.id === p.id ? { ...y, chuan_bi: !y.chuan_bi } : y)) })} /></td>
                     <th scope="row"><button type="button" className="link" onClick={() => setPeek(peek === p.id ? null : p.id)}>{p.e.name}</button>{miss.length > 0 && d.luc_tinh.length > 0 && <small className="warn"> thiếu tính {miss.join(', ')}</small>}</th>
                     <td>{p.e.data?.bac}</td>
                     <td className="num">{p.e.data?.gia}</td>
-                    <td><input type="checkbox" checked={!!p.chuan_bi} aria-label={'Chuẩn bị ' + p.e.name} onChange={() => update({ phep: d.phep.map((y) => (y.id === p.id ? { ...y, chuan_bi: !y.chuan_bi } : y)) })} /></td>
                     <td><button type="button" className="ghost" aria-label={'Bỏ ' + p.e.name} onClick={() => update({ phep: d.phep.filter((y) => y.id !== p.id) })}>✕</button></td>
                   </tr>
                 );
@@ -387,76 +473,32 @@ export default function Sheet({ char, onClose, onUpload, online, pack, index, sa
             </tbody>
           </table>
           {peek && <div className="peek"><EntryView e={byId.get(peek)} onClose={() => setPeek(null)} /></div>}
-          <label className="cv-area"><span className="cv-k">Tính năng Trường và Nhánh (ghi cả số lần dùng):</span>{A('tinh_nang')}</label>
-          <label className="cv-area"><span className="cv-k">Ngộ, ASI:</span>{A('ngo')}</label>
-        </Sec>
+        </section>
 
-        <Sec n={3} title="SỨC KHOẺ – GIAO TRANH">
-          <div className="outs">
-            <Out label="Máu tối đa" value={x.hpMax} hint={x.hpBase != null ? `gốc ${x.hpBase} theo tuổi + mod Thể` : 'cần Tuổi và Thể'} />
-            <Field label="Máu hiện tại"><Num value={d.mau} onChange={set('mau')} /></Field>
-            <Field label="Máu ảo"><Num value={d.mau_ao} min={0} onChange={set('mau_ao')} /></Field>
-            <Out label="Tình trạng" value={tinhTrang || '–'} />
-            <Field label="Máu cộng thêm"><Num value={d.mau_them} onChange={set('mau_them')} /></Field>
-            <label className="check"><input type="checkbox" checked={d.thien_on_mau} onChange={(e) => set('thien_on_mau')(e.target.checked)} /> Trường thọ: cộng mod Thể thêm lần nữa</label>
-          </div>
-          <h4 className="cv-h4">Bảy vía <small className="muted">(bấm vào vía đã mất)</small></h4>
-          <Dots n={7} filled={d.via_mat} onToggle={(i) => flip('via_mat', i)} label="Vía đã mất" lostStyle />
-          {d.via_mat.some(Boolean) && (
-            <div className="form">
-              {d.via_mat.map((m, i) => m && (
-                <Field key={i} label={`Hậu quả vía ${i + 1}`}><input value={d.via_hau_qua[i]} onChange={(e) => update({ via_hau_qua: d.via_hau_qua.map((v, j) => (j === i ? e.target.value : v)) })} /></Field>
-              ))}
-            </div>
-          )}
-          {x.lost >= 7 && <p className="msg bad">Mất vía thứ 7: còn 49 ngày để làm lễ gọi vía (2.2).</p>}
-          <div className="cols">
-            <div><h4 className="cv-h4">Ba hồn <small className="muted">(bấm vào hồn đã mất)</small></h4><Dots n={3} filled={d.hon_mat} onToggle={(i) => flip('hon_mat', i)} label="Hồn đã mất" lostStyle /></div>
-            <div><h4 className="cv-h4">Death save thành công</h4><Dots n={3} filled={[0, 1, 2].map((i) => i < d.death_ok)} onToggle={(i) => set('death_ok')(d.death_ok === i + 1 ? i : i + 1)} label="Death save thành công" /></div>
-          </div>
-          <p className="muted small">Mỗi lần death save thất bại mất một hồn, mất cả ba là chết (2.4).</p>
-          <div className="outs">
-            <Out label="AC" value={x.ac} hint="10 + Mẫn + đồ" />
-            <Field label="Đồ hộ thân (+AC)"><Num value={d.ac_do} onChange={set('ac_do')} /></Field>
-            <Out label="Initiative" value={fmt(x.mods.man)} />
-            <Field label="Di chuyển (ft)"><Num value={d.di_chuyen} onChange={set('di_chuyen')} /></Field>
-            <Out label="Trấn Vía" value={fmt(x.tranVia)} hint="d20 + Tuệ; DC + mod Vía" />
-            <Out label="Át Vía" value={fmt(x.skills['at-via'])} hint="d20 + Mị" />
-          </div>
-          <p className="cv-k">Đòn đánh:</p>
-          <div className="attacks">
-            {d.don_danh.map((a, i) => (
-              <div key={i} className="attack">
-                {['ten', 'ar', 'sat_thuong', 'loai'].map((k) => (
-                  <input key={k} value={a[k]} placeholder={{ ten: 'Tên', ar: 'AR', sat_thuong: 'Sát thương', loai: 'Loại (Dương, Âm...)' }[k]} aria-label={k}
-                         onChange={(e) => update({ don_danh: d.don_danh.map((y, j) => (j === i ? { ...y, [k]: e.target.value } : y)) })} />
-                ))}
-                <button type="button" className="ghost" aria-label="Xoá đòn" onClick={() => update({ don_danh: d.don_danh.filter((_, j) => j !== i) })}>✕</button>
-              </div>
-            ))}
-            <button type="button" onClick={() => update({ don_danh: [...d.don_danh, { ten: '', ar: '', sat_thuong: '', loai: '' }] })}>+ Thêm đòn</button>
-          </div>
-        </Sec>
+        <div className="cs-two">
+          <section className="cs-box"><h3>Pháp bảo</h3>
+            <textarea aria-label="Pháp bảo" placeholder="nhận chủ, bản mệnh, lần còn, tính nết" value={d.phap_bao ?? ''} onChange={(e) => set('phap_bao')(e.target.value)} /></section>
+          <section className="cs-box"><h3>Hành trang, đồ lễ, tiền bạc</h3>
+            <textarea aria-label="Hành trang" value={d.hanh_trang ?? ''} onChange={(e) => set('hanh_trang')(e.target.value)} /></section>
+        </div>
 
-        <Sec n={4} title="PHÚC, THỌ, HẠN">
-          <h4 className="cv-h4">Phúc <small className="muted">{d.phuc}/10</small></h4>
-          <Dots n={10} filled={Array.from({ length: 10 }, (_, i) => i < d.phuc)} onToggle={(i) => set('phuc')(d.phuc === i + 1 ? i : i + 1)} label="Phúc" />
-          {x.tuyetPhuc && <p className="msg bad">Tuyệt Phúc: xin keo không bao giờ ra Thánh (2.6).</p>}
-          <ol className="cv-lines edit">
-            {L('Năm thọ đã hao', <Num value={d.tho_hao} min={0} onChange={set('tho_hao')} />)}
-            {L('Hạn sắp tới', T('han'))}
-          </ol>
-        </Sec>
+        <section className="cs-box">
+          <h3>Chuyện âm dương</h3>
+          <div className="cs-two">
+            <B label="Vì sao tôi thấy được ma"><textarea value={d.vi_sao_thay_ma ?? ''} onChange={(e) => set('vi_sao_thay_ma')(e.target.value)} /></B>
+            <B label="Ân oán với người âm, thần thánh"><textarea value={d.an_oan ?? ''} placeholder="nợ ai, lời hứa, hạn" onChange={(e) => set('an_oan')(e.target.value)} /></B>
+            <B label="Một món nợ chưa trả"><input value={d.mon_no ?? ''} onChange={(e) => set('mon_no')(e.target.value)} /></B>
+            <B label="Người đã khuất tôi chưa buông được"><input value={d.nguoi_da_khuat ?? ''} onChange={(e) => set('nguoi_da_khuat')(e.target.value)} /></B>
+          </div>
+        </section>
 
-        <Sec n={5} title="TÀI SẢN, PHÁP BẢO">
-          <label className="cv-area"><span className="cv-k">Pháp bảo (nhận chủ, bản mệnh, lần còn, tính nết):</span>{A('phap_bao')}</label>
-          <label className="cv-area"><span className="cv-k">Hành trang, đồ lễ, tiền bạc:</span>{A('hanh_trang')}</label>
-        </Sec>
-
-        <Sec n={6} title="GHI CHÉP RIÊNG (chỉ chủ phiếu và GM xem)">
-          <label className="cv-area"><span className="cv-k">Vong đang theo vụ (tên thật, cách chết, muốn gì, Chấp, bằng chứng):</span>{A('vu_ma')}</label>
-          <label className="cv-area"><span className="cv-k">Ghi chú khác:</span>{A('ghi_chu')}</label>
-        </Sec>
+        <section className="cs-box cs-private">
+          <h3>Ghi chép riêng <small className="muted">chỉ chủ phiếu và GM xem</small></h3>
+          <div className="cs-two">
+            <B label="Vong đang theo vụ"><textarea value={d.vu_ma ?? ''} placeholder="tên thật, cách chết, muốn gì, Chấp, bằng chứng" onChange={(e) => set('vu_ma')(e.target.value)} /></B>
+            <B label="Ghi chú khác"><textarea value={d.ghi_chu ?? ''} onChange={(e) => set('ghi_chu')(e.target.value)} /></B>
+          </div>
+        </section>
       </article>
       )}
 

@@ -244,6 +244,7 @@ export function PcDossier({ char, user, pack }) {
   const t = user ? tab : 'ly-lich';
   return (
     <div className="dossier">
+      {user && char.mine && <p className="dossier-own"><a className="btn pri" href={'#phieu/' + char.id}>✎ Mở phiếu của tôi để điền</a></p>}
       {user && (
         <div className="dtabs" role="tablist" aria-label="Phần hồ sơ">
           <button type="button" role="tab" aria-selected={t === 'ly-lich'} onClick={() => setTab('ly-lich')}>Lý lịch</button>

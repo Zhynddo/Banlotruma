@@ -158,7 +158,7 @@ class H(BaseHTTPRequestHandler):
             if b['p_status'] == 'published' and not x['published_at']: x['published_at'] = now()
             return self.send(204, raw=b'')
         if p == '/rest/v1/rpc/public_characters':
-            rows = [{'id': c['id'], 'name': c['name'], 'data': c['data'], 'player': PROFILES.get(c['owner_id'], {}).get('display_name'), 'updated_at': c['updated_at']}
+            rows = [{'id': c['id'], 'name': c['name'], 'data': c['data'], 'player': PROFILES.get(c['owner_id'], {}).get('display_name'), 'updated_at': c['updated_at'], 'mine': c['owner_id'] == self.uid()}
                     for c in CHARS.values() if (c.get('data') or {}).get('cong_khai') is True]
             return self.send(200, rows)
         if p == '/rest/v1/posts':

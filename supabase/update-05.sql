@@ -7,8 +7,10 @@
 -- Chạy một lần trong Supabase → SQL Editor. Chạy lại nhiều lần cũng không sao.
 -- =====================================================================
 
-create or replace function public.public_characters()
-returns table (id uuid, name text, data jsonb, player text, updated_at timestamptz)
+-- Thêm cột "mine" để chủ phiếu thấy nút mở phiếu của mình, nên phải xoá hàm cũ trước
+drop function if exists public.public_characters();
+create function public.public_characters()
+returns table (id uuid, name text, data jsonb, player text, updated_at timestamptz, mine boolean)
 language sql stable security definer
 set search_path = ''
 as $$
@@ -24,7 +26,8 @@ as $$
              'vu_ma','ghi_chu']
            else c.data - array['vu_ma','ghi_chu']
          end,
-         p.display_name, c.updated_at
+         p.display_name, c.updated_at,
+         coalesce(c.owner_id = auth.uid(), false)
   from public.characters c
   join public.profiles p on p.id = c.owner_id
   where c.data ->> 'cong_khai' = 'true'
