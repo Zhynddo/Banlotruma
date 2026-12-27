@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ô chữ Tiếng Anh</title>
+<meta name="theme-color" content="#cfe6fb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#eaf5ff; --paper:#fbfdff; --line:#d7e7f6;
+  --blue:#3f8fd8; --blue-d:#1f5a96; --ink:#1d3550; --mute:#5f7a96;
+  --red:#e2485d; --red-l:#fde6ea; --green:#2f9e6e; --green-l:#e2f6ec;
+  --amber:#e7a33c; --amber-l:#fff3df; --hl:#dcecfd; --cur:#ffe4b8;
+  --r:16px; --sh:0 6px 22px rgba(31,90,150,.10);
+  --hand:'Patrick Hand','Segoe Print','Comic Sans MS',cursive;
+  --sans:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --cell:34px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);color:var(--ink);background:linear-gradient(180deg,#d9ecfd 0%,var(--sky) 260px,#f6fbff 100%);min-height:100vh}
+a{color:var(--blue-d)}
+button,select,textarea,input{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 16px 48px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header.top h1{margin:0;font-family:var(--hand);font-size:34px;font-weight:400;color:var(--blue-d);letter-spacing:.5px}
+header.top .back{font-size:14px;text-decoration:none;padding:8px 12px;border-radius:999px;background:#fff;box-shadow:var(--sh)}
+.sub{margin:4px 0 14px;color:var(--mute);font-size:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px}
+.topics{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.chip.today{border-style:dashed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 14px;min-height:42px;cursor:pointer;background:#fff;border:1px solid var(--line);font-weight:600}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.stat{font-size:14px;color:var(--mute)}
+.stat b{color:var(--ink);font-variant-numeric:tabular-nums}
+.game>.card{min-width:0}
+.game{display:grid;grid-template-columns:minmax(0,auto) minmax(260px,1fr);gap:16px;margin-top:14px;align-items:start}
+.clue-bar{position:sticky;top:0;z-index:5;background:var(--blue-d);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:44px;font-size:15px;display:flex;gap:10px;align-items:center}
+.clue-bar b{font-family:var(--hand);font-size:20px;font-weight:400;white-space:nowrap}
+.board-scroll{overflow-x:auto;padding-bottom:4px}
+#board{display:grid;gap:2px;width:max-content}
+.cell{width:var(--cell);height:var(--cell);position:relative}
+.cell input{width:100%;height:100%;text-align:center;font-weight:700;font-size:calc(var(--cell) * .52);text-transform:uppercase;border:1.5px solid #9cbcdc;border-radius:5px;padding:0;background:#fff;caret-color:transparent;cursor:pointer}
+.cell input:focus{outline:none;background:var(--cur);border-color:var(--amber)}
+.cell input.hl{background:var(--hl)}
+.cell input.hl:focus{background:var(--cur)}
+.cell input.ok{background:var(--green-l);border-color:var(--green);color:var(--green)}
+.cell input.bad{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.cell input.shown{color:var(--blue)}
+.cell small{position:absolute;top:1px;left:3px;font-size:calc(var(--cell) * .27);line-height:1;pointer-events:none;color:var(--mute)}
+.lists{display:grid;gap:12px}
+.lists h3{margin:0 0 6px;font-family:var(--hand);font-weight:400;font-size:22px;color:var(--blue-d)}
+.lists ol{list-style:none;margin:0;padding:0}
+.lists li{padding:7px 8px;border-radius:10px;cursor:pointer;font-size:15px;line-height:1.35}
+.lists li:hover{background:#f1f7fe}
+.lists li.active{background:var(--hl);font-weight:600}
+.lists li.done{color:var(--mute)}
+.lists li .n{display:inline-block;min-width:1.8em;font-weight:700;color:var(--blue-d)}
+.lists li .vi{display:block;margin-left:1.8em;font-size:13px;color:var(--green);font-weight:500}
+.msg{min-height:24px;font-weight:600;margin:8px 0 0}
+.msg.ok{color:var(--green)} .msg.bad{color:var(--red)}
+.win{display:none;margin-top:10px;padding:14px;border-radius:14px;background:var(--green-l);border:1px solid var(--green);color:#1d5e43}
+.win.show{display:block}
+.win h2{margin:0 0 4px;font-family:var(--hand);font-weight:400;font-size:28px}
+details.custom{margin-top:14px}
+details.custom summary{cursor:pointer;font-weight:600;color:var(--blue-d);min-height:32px}
+details.custom textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+.hist{margin:0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.hist li{padding:2px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:760px){
+  .game{grid-template-columns:1fr}
+  header.top h1{font-size:28px}
+  .wrap{padding:12px 10px 40px}
+  .card{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Ô chữ Tiếng Anh</h1>
+    <a class="back" href="../">← Về Bán Lộ</a>
+  </header>
+  <p class="sub">Chọn chủ đề, điền từ tiếng Anh theo gợi ý. Giải đúng từ nào thì hiện nghĩa tiếng Việt của từ đó.</p>
+
+  <section class="card">
+    <div class="topics" id="topics" role="group" aria-label="Chủ đề"></div>
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <div class="row">
+        <button class="btn pri" id="newBtn" type="button">Ô mới</button>
+        <button class="btn" id="checkBtn" type="button">Kiểm tra</button>
+        <button class="btn" id="hintBtn" type="button">Gợi ý 1 chữ</button>
+        <button class="btn" id="wordBtn" type="button">Hiện cả từ</button>
+        <button class="btn" id="clearBtn" type="button">Xoá hết</button>
+      </div>
+      <div class="stat">Thời gian <b id="time">00:00</b> · Gợi ý <b id="hints">0</b> · Đúng <b id="done">0/0</b></div>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="win" id="win"><h2>Giải xong rồi!</h2><p id="winText"></p></div>
+  </section>
+
+  <div class="game">
+    <section class="card">
+      <div class="clue-bar" id="clueBar" aria-live="polite"><span>Chạm vào một ô để bắt đầu.</span></div>
+      <div class="board-scroll"><div id="board" role="grid" aria-label="Ô chữ"></div></div>
+      <p class="stat" style="margin:10px 0 0">Chạm lại cùng một ô để đổi chiều ngang ↔ dọc. Máy tính dùng phím mũi tên, Backspace để lùi.</p>
+    </section>
+    <section class="card lists">
+      <div><h3>Hàng ngang</h3><ol id="ac"></ol></div>
+      <div><h3>Hàng dọc</h3><ol id="dn"></ol></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <details class="custom">
+      <summary>Tự nhập danh sách từ</summary>
+      <p class="stat">Mỗi dòng một từ: <code>TỪ | gợi ý | nghĩa tiếng Việt</code> (nghĩa có thể bỏ trống). Từ chỉ dùng chữ A–Z, dài 3 chữ trở lên. Cần ít nhất 2 từ.</p>
+      <textarea id="customText" spellcheck="false" placeholder="MELODY | The tune of a song | giai điệu&#10;RHYTHM | The beat pattern in music | nhịp điệu&#10;GUITAR | A six-string instrument | đàn ghi-ta"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="customBtn" type="button">Tạo ô chữ từ danh sách này</button></div>
+    </details>
+    <h3 style="margin:14px 0 6px;font-size:16px">Đã giải gần đây</h3>
+    <ul class="hist" id="hist"></ul>
+  </section>
+</div>
+
+<script>
+/* ---------- Bộ xếp ô chữ (theo hướng dẫn crossword-how-to.md) ---------- */
+function mulberry32(a){return function(){a|=0;a=(a+0x6d2b79f5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function clean(words){const seen=new Set(),out=[];for(const w of words){const answer=String(w.answer||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"D").toUpperCase().replace(/[^A-Z]/g,"");if(answer.length<3||seen.has(answer))continue;seen.add(answer);out.push({answer,clue:String(w.clue||""),vi:String(w.vi||"")});}return out;}
+function attempt(words,rnd){
+  const cells=new Map(),placed=[],key=(r,c)=>r+","+c,at=(r,c)=>cells.get(key(r,c));
+  const dr=(d)=>(d==="D"?1:0),dc=(d)=>(d==="A"?1:0);
+  function fit(word,r,c,dir){const a=dr(dir),b=dc(dir);
+    if(at(r-a,c-b)!==undefined)return -1;
+    if(at(r+a*word.length,c+b*word.length)!==undefined)return -1;
+    let cross=0;
+    for(let i=0;i<word.length;i++){const rr=r+a*i,cc=c+b*i,have=at(rr,cc);
+      if(have!==undefined){if(have!==word[i])return -1;cross++;continue;}
+      if(at(rr+b,cc+a)!==undefined||at(rr-b,cc-a)!==undefined)return -1;}
+    return cross===word.length?-1:cross;}
+  function put(w,r,c,dir){const a=dr(dir),b=dc(dir);for(let i=0;i<w.answer.length;i++)cells.set(key(r+a*i,c+b*i),w.answer[i]);placed.push({...w,r,c,dir});}
+  const order=[...words].sort((x,y)=>y.answer.length-x.answer.length||rnd()-0.5);
+  put(order[0],0,0,"A");const skipped=[];
+  for(const w of order.slice(1)){const options=[];
+    for(const p of placed){const dir=p.dir==="A"?"D":"A";
+      for(let i=0;i<p.answer.length;i++)for(let j=0;j<w.answer.length;j++){
+        if(p.answer[i]!==w.answer[j])continue;
+        const r=p.dir==="A"?p.r-j:p.r+i,c=p.dir==="A"?p.c+i:p.c-j,x=fit(w.answer,r,c,dir);
+        if(x>0)options.push({r,c,dir,x});}}
+    if(!options.length){skipped.push(w);continue;}
+    const best=Math.max(...options.map((o)=>o.x)),top=options.filter((o)=>o.x===best),o=top[Math.floor(rnd()*top.length)];
+    put(w,o.r,o.c,o.dir);}
+  return{cells,placed,skipped};}
+function finish({cells,placed,skipped}){
+  let r0=Infinity,c0=Infinity,r1=-Infinity,c1=-Infinity;
+  for(const k of cells.keys()){const[r,c]=k.split(",").map(Number);r0=Math.min(r0,r);c0=Math.min(c0,c);r1=Math.max(r1,r);c1=Math.max(c1,c);}
+  const height=r1-r0+1,width=c1-c0+1,grid=Array.from({length:height},()=>Array(width).fill(null));
+  for(const[k,v]of cells){const[r,c]=k.split(",").map(Number);grid[r-r0][c-c0]={letter:v,number:null};}
+  const words=placed.map((p)=>({...p,r:p.r-r0,c:p.c-c0}));let n=0;
+  const starts=new Map(words.map((w)=>[w.r+","+w.c+","+w.dir,w]));
+  for(let r=0;r<height;r++)for(let c=0;c<width;c++){if(!grid[r][c])continue;
+    const a=starts.get(r+","+c+",A"),d=starts.get(r+","+c+",D");
+    if(a||d){n++;grid[r][c].number=n;if(a)a.number=n;if(d)d.number=n;}}
+  const byNum=(x,y)=>x.number-y.number;
+  return{grid,width,height,across:words.filter((w)=>w.dir==="A").sort(byNum),down:words.filter((w)=>w.dir==="D").sort(byNum),placed:words.length,skipped};}
+function score(res){let cross=0;
+  for(let r=0;r<res.height;r++)for(let c=0;c<res.width;c++)if(res.grid[r][c]){
+    const h=(res.grid[r][c-1]||res.grid[r][c+1])?1:0,v=(res.grid[r-1]?.[c]||res.grid[r+1]?.[c])?1:0;if(h&&v)cross++;}
+  // ưu tiên lưới hẹp (≤ 13 cột) cho vừa màn hình điện thoại
+  return res.placed*10000+cross*100-Math.max(0,res.width-13)*400-Math.abs(res.width-res.height)*5-res.width*res.height/10;}
+function generate(input,{tries=300,seed=Date.now()}={}){
+  const words=clean(input);if(words.length<2)throw new Error("Cần ít nhất 2 từ dùng được (3 chữ trở lên, chữ A–Z).");
+  const rnd=mulberry32(seed>>>0);let best=null,bs=-Infinity;
+  for(let i=0;i<tries;i++){const res=finish(attempt(words,rnd)),s=score(res);if(s>bs){best=res;bs=s;}}
+  return best;}
+window.Crossword={generate,clean};
+
+/* ---------- Kho từ theo chủ đề (B1–B2) ---------- */
+const T=(rows)=>rows.trim().split("\n").map((l)=>{const[answer,clue,vi]=l.split("|").map((s)=>s.trim());return{answer,clue,vi};});
+const TOPICS={
+  school:{name:"Trường học",words:T(`
+LECTURE|A talk given to students at university|bài giảng
+SEMESTER|Half of a school year|học kỳ
+DEGREE|What you get when you finish university|bằng cấp
+TUITION|Money paid for being taught|học phí
+CAMPUS|The grounds and buildings of a university|khuôn viên trường
+REVISE|To study again before an exam|ôn tập
+ESSAY|A short piece of writing on one subject|bài luận
+GRADUATE|To finish your studies and get a degree|tốt nghiệp
+LIBRARY|A place where you can borrow books|thư viện
+HOMEWORK|Tasks a teacher gives you to do at home|bài tập về nhà
+PUPIL|A child who goes to school|học sinh
+SUBJECT|Maths or history, for example|môn học
+CHEAT|To be dishonest in a test|gian lận
+DEADLINE|The latest time to finish something|hạn chót
+MAJOR|Your main subject at university|chuyên ngành
+QUIZ|A short, quick test|bài kiểm tra ngắn
+CLASSMATE|Someone in the same class as you|bạn cùng lớp
+NOTEBOOK|A book of blank pages for writing notes|quyển vở
+RESEARCH|Careful study to find new facts|nghiên cứu
+ABSENT|Not present at school or work|vắng mặt`)},
+  environment:{name:"Môi trường",words:T(`
+CLIMATE|The usual weather of a place over time|khí hậu
+RECYCLE|To make used things into new things|tái chế
+POLLUTION|Dirty air, water or land|ô nhiễm
+FOREST|A large area full of trees|rừng
+PLASTIC|Material used for many bags and bottles|nhựa
+ENERGY|Power from the sun, wind or fuel|năng lượng
+WASTE|Things that are thrown away|rác thải
+FLOOD|Too much water covering the land|lũ lụt
+DROUGHT|A long time with no rain|hạn hán
+SPECIES|A group of similar animals or plants|loài
+SOLAR|Coming from the sun|thuộc mặt trời
+CARBON|The C in CO2|các-bon
+PROTECT|To keep something safe from harm|bảo vệ
+HABITAT|The natural home of an animal|môi trường sống
+WILDLIFE|Animals living in nature|động vật hoang dã
+GLOBAL|Affecting the whole world|toàn cầu
+EXTINCT|No longer existing at all|tuyệt chủng
+OCEAN|A very large sea|đại dương
+PLANET|Earth is one of these|hành tinh
+REUSE|To use something again|tái sử dụng`)},
+  tech:{name:"Công nghệ",words:T(`
+COMPUTER|A machine for working with data and programs|máy tính
+LAPTOP|A small computer you can carry|máy tính xách tay
+INTERNET|The worldwide network of computers|mạng internet
+PASSWORD|A secret word to log in|mật khẩu
+ONLINE|Connected to the internet|trực tuyến
+DOWNLOAD|To copy a file from the internet|tải xuống
+SCREEN|The part of a device that shows pictures|màn hình
+KEYBOARD|You type on this|bàn phím
+ROBOT|A machine that does work by itself|rô-bốt
+DEVICE|A phone or tablet, for example|thiết bị
+SOFTWARE|Programs that run on a computer|phần mềm
+BATTERY|It stores power for your phone|pin
+CAMERA|You take photos with this|máy ảnh
+MESSAGE|A short piece of text you send|tin nhắn
+WEBSITE|A group of pages on the internet|trang web
+CHARGER|It puts power back into your phone|sạc
+UPLOAD|To send a file to the internet|tải lên
+SEARCH|To look for information|tìm kiếm
+PRIVACY|Keeping your personal life to yourself|quyền riêng tư
+GADGET|A small, clever machine|đồ công nghệ nhỏ`)},
+  health:{name:"Sức khoẻ",words:T(`
+HEALTHY|In good physical condition|khoẻ mạnh
+DIET|The food you usually eat|chế độ ăn
+EXERCISE|Physical activity to stay fit|tập thể dục
+SLEEP|What you do in bed at night|giấc ngủ
+VITAMIN|Fruit is full of these|vi-ta-min
+DOCTOR|A person who treats sick people|bác sĩ
+FEVER|A body temperature that is too high|sốt
+STRESS|Worry caused by pressure|căng thẳng
+MEDICINE|Something you take when you are ill|thuốc
+HOSPITAL|A building where sick people are treated|bệnh viện
+NURSE|A person who cares for patients|y tá
+PROTEIN|Meat, eggs and beans contain a lot of it|chất đạm
+INJURY|Harm done to the body|chấn thương
+HABIT|Something you do regularly|thói quen
+WEIGHT|How heavy you are|cân nặng
+ILLNESS|Being sick|bệnh tật
+MUSCLE|It helps your body move|cơ bắp
+RELAX|To rest and feel calm|thư giãn
+BALANCE|A good mix of different things|cân bằng
+PATIENT|A person getting medical care|bệnh nhân`)},
+  travel:{name:"Du lịch",words:T(`
+PASSPORT|An official document for travelling abroad|hộ chiếu
+LUGGAGE|The bags you take on a trip|hành lý
+JOURNEY|A trip from one place to another|chuyến đi
+TOURIST|A person visiting a place for fun|khách du lịch
+HOTEL|A place where you pay to stay the night|khách sạn
+AIRPORT|Planes take off and land here|sân bay
+TICKET|You need one to get on a train|vé
+BEACH|Sand next to the sea|bãi biển
+CULTURE|The customs and arts of a group of people|văn hoá
+SOUVENIR|Something you buy to remember a place|quà lưu niệm
+ABROAD|In or to a foreign country|ở nước ngoài
+BOOKING|A reservation for a room or seat|đặt chỗ
+GUIDE|A person who shows tourists around|hướng dẫn viên
+ISLAND|Land with water all around it|hòn đảo
+MUSEUM|A building where old things are shown|bảo tàng
+FLIGHT|A trip by plane|chuyến bay
+VISA|A stamp that lets you enter a country|thị thực
+BACKPACK|A bag you carry on your back|ba lô
+SCENERY|Beautiful views of nature|phong cảnh
+CAMPING|Sleeping in a tent outdoors|cắm trại`)},
+  work:{name:"Việc làm",words:T(`
+SALARY|Money you are paid for your job|lương
+MANAGER|A person in charge of a team|quản lý
+CAREER|The jobs you do during your life|sự nghiệp
+OFFICE|A room or building where people work|văn phòng
+COLLEAGUE|A person you work with|đồng nghiệp
+INTERVIEW|A meeting to see if you fit a job|phỏng vấn
+EMPLOYEE|A person who works for a company|nhân viên
+EMPLOYER|A company that gives people jobs|người sử dụng lao động
+SKILL|An ability you learn by practice|kỹ năng
+MEETING|When people come together to talk|cuộc họp
+BONUS|Extra money for good work|tiền thưởng
+PROMOTE|To give someone a higher position|thăng chức
+RETIRE|To stop working because of age|nghỉ hưu
+CUSTOMER|A person who buys things|khách hàng
+FACTORY|A building where goods are made|nhà máy
+FARMER|A person who grows crops|nông dân
+ENGINEER|A person who designs machines or bridges|kỹ sư
+LAWYER|A person who helps you with the law|luật sư
+APPLY|To ask for a job in writing|nộp đơn
+TEAMWORK|Working well together|làm việc nhóm`)},
+  feelings:{name:"Cảm xúc, tính cách",words:T(`
+ANXIOUS|Worried and nervous|lo âu
+CONFIDENT|Sure of yourself|tự tin
+PROUD|Happy about something you did well|tự hào
+ANGRY|Feeling strong displeasure|tức giận
+NERVOUS|Worried before something important|hồi hộp
+LONELY|Sad because you are alone|cô đơn
+GRATEFUL|Wanting to say thank you|biết ơn
+JEALOUS|Wanting what someone else has|ghen tị
+CHEERFUL|Happy and positive|vui vẻ
+HONEST|Always telling the truth|trung thực
+GENEROUS|Happy to give and share|hào phóng
+FRIENDLY|Kind and pleasant to others|thân thiện
+BORED|Not interested; nothing to do|chán
+EXCITED|Very happy and eager|háo hức
+UPSET|Unhappy and disappointed|buồn bực
+CALM|Peaceful, not worried|bình tĩnh
+BRAVE|Not afraid of danger|dũng cảm
+KIND|Caring and gentle to others|tốt bụng
+SHY|Nervous with new people|nhút nhát
+CURIOUS|Wanting to know more|tò mò`)},
+};
+const PER_PUZZLE=14;
+
+/* ---------- Lưu trên máy (bọc try/catch vì có máy chặn) ---------- */
+const store={get(k,d){try{const v=localStorage.getItem("ochu:"+k);return v?JSON.parse(v):d;}catch{return d;}},set(k,v){try{localStorage.setItem("ochu:"+k,JSON.stringify(v));}catch{}}};
+
+/* ---------- Trạng thái ---------- */
+const $=(id)=>document.getElementById(id);
+const todayKey=(()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();})();
+let topic=store.get("topic","today"), puzzle=null, pid="", inputs={}, dir="A", cur=null, all=[];
+let hints=0, started=0, elapsed=0, tick=null, solved=false;
+
+function pickWords(list,seed,n){const rnd=mulberry32(seed>>>0),a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,n);}
+
+function newPuzzle(kind,seed,custom){
+  let words,label;
+  if(kind==="custom"){words=custom;label="Danh sách tự nhập";}
+  else if(kind==="today"){const keys=Object.keys(TOPICS),k=keys[todayKey%keys.length];words=pickWords(TOPICS[k].words,todayKey,PER_PUZZLE);label="Ô chữ hôm nay · "+TOPICS[k].name;seed=todayKey;}
+  else if(kind==="mix"){const pool=Object.values(TOPICS).flatMap((t)=>t.words);words=pickWords(pool,seed,PER_PUZZLE);label="Trộn mọi chủ đề";}
+  else{words=pickWords(TOPICS[kind].words,seed,PER_PUZZLE);label=TOPICS[kind].name;}
+  puzzle=generate(words,{tries:300,seed});
+  puzzle.label=label;
+  pid=kind==="custom"?"custom-"+hash(JSON.stringify(custom)):kind+"-"+seed;
+  if(kind!=="custom")store.set("last",{kind,seed});else store.set("last",{kind,seed,custom});
+  render();
+}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
+
+/* ---------- Vẽ ô chữ ---------- */
+function fitCell(){
+  const box=$("board").parentElement.clientWidth||320;
+  const size=Math.max(23,Math.min(38,Math.floor((box-2*(puzzle.width-1))/puzzle.width)));
+  document.documentElement.style.setProperty("--cell",size+"px");
+}
+function render(){
+  const board=$("board");board.innerHTML="";inputs={};cur=null;dir="A";
+  board.style.gridTemplateColumns=`repeat(${puzzle.width},var(--cell))`;
+  fitCell();
+  puzzle.grid.forEach((row,r)=>row.forEach((cell,c)=>{
+    const d=document.createElement("div");d.className="cell";board.appendChild(d);
+    if(!cell)return;
+    const i=document.createElement("input");
+    i.maxLength=2;i.dataset.r=r;i.dataset.c=c;i.autocomplete="off";i.setAttribute("autocapitalize","characters");i.setAttribute("autocorrect","off");i.spellcheck=false;
+    i.setAttribute("aria-label",`Ô hàng ${r+1} cột ${c+1}`+(cell.number?`, số ${cell.number}`:""));
+    inputs[r+","+c]=i;d.appendChild(i);
+    if(cell.number){const s=document.createElement("small");s.textContent=cell.number;d.appendChild(s);}
+    i.addEventListener("mousedown",()=>{if(cur===i){dir=dir==="A"?"D":"A";paint();}});
+    i.addEventListener("focus",()=>{cur=i;if(!wordAt(i,dir))dir=dir==="A"?"D":"A";paint();});
+    i.addEventListener("input",()=>{const v=i.value.normalize("NFD").replace(/[^a-z]/gi,"").toUpperCase();i.value=v.slice(-1);i.classList.remove("ok","bad","shown");startClock();save();if(i.value)move(r,c,1);updateDone();});
+    i.addEventListener("keydown",(e)=>{
+      if(e.key==="Backspace"&&!i.value){move(r,c,-1,true);e.preventDefault();return;}
+      if(e.key===" "){dir=dir==="A"?"D":"A";paint();e.preventDefault();return;}
+      const ar={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];
+      if(ar){dir=ar[0]?"D":"A";const n=inputs[(r+ar[0])+","+(c+ar[1])];if(n)n.focus();else paint();e.preventDefault();}
+    });
+  }));
+  all=[...puzzle.across,...puzzle.down];
+  for(const[id,list]of[["ac",puzzle.across],["dn",puzzle.down]]){
+    const ol=$(id);ol.innerHTML="";
+    for(const w of list){const li=document.createElement("li");li.dataset.n=w.number;li.dataset.d=w.dir;
+      li.innerHTML=`<span class="n">${w.number}.</span>${esc(w.clue)} <span class="stat">(${w.answer.length})</span><span class="vi" hidden></span>`;
+      li.onclick=()=>{dir=w.dir;cells(w)[0].focus();};ol.appendChild(li);}
+  }
+  // khôi phục tiến độ
+  const saved=store.get("p:"+pid,null);
+  hints=0;elapsed=0;started=0;solved=false;clearInterval(tick);tick=null;
+  if(saved){for(const[k,v]of Object.entries(saved.letters||{}))if(inputs[k])inputs[k].value=v;hints=saved.hints||0;elapsed=saved.elapsed||0;solved=!!saved.solved;}
+  $("win").classList.remove("show");$("msg").textContent="";$("msg").className="msg";
+  $("clueBar").innerHTML=`<span>${esc(puzzle.label)} · ${all.length} từ. Chạm vào một ô để bắt đầu.</span>`;
+  showTime();$("hints").textContent=hints;updateDone();
+  if(solved)showWin(true);
+  document.querySelectorAll(".chip").forEach((b)=>b.setAttribute("aria-pressed",String(b.dataset.k===topic)));
+}
+const esc=(s)=>String(s).replace(/[&<>"]/g,(m)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+function cells(w){return w.answer.split("").map((_,k)=>inputs[(w.r+(w.dir==="D"?k:0))+","+(w.c+(w.dir==="A"?k:0))]);}
+function wordAt(i,d){return all.find((w)=>w.dir===d&&cells(w).includes(i));}
+function curWord(){return cur?(wordAt(cur,dir)||wordAt(cur,dir==="A"?"D":"A")):null;}
+function move(r,c,step,clearPrev){const n=inputs[(dir==="A"?r:r+step)+","+(dir==="A"?c+step:c)];if(n){if(clearPrev){n.value="";n.classList.remove("ok","bad","shown");save();updateDone();}n.focus();}}
+function paint(){
+  Object.values(inputs).forEach((i)=>i.classList.remove("hl"));
+  const w=curWord();if(w){dir=w.dir;cells(w).forEach((i)=>i.classList.add("hl"));}
+  document.querySelectorAll(".lists li").forEach((li)=>li.classList.toggle("active",!!w&&li.dataset.n==w.number&&li.dataset.d===w.dir));
+  if(w)$("clueBar").innerHTML=`<b>${w.number} ${w.dir==="A"?"Ngang":"Dọc"}</b><span>${esc(w.clue)} (${w.answer.length})</span>`;
+}
+
+/* ---------- Thời gian, tiến độ ---------- */
+function startClock(){if(tick||solved)return;started=Date.now()-elapsed*1000;tick=setInterval(()=>{elapsed=Math.floor((Date.now()-started)/1000);showTime();if(elapsed%5===0)save();},1000);}
+function showTime(){const m=Math.floor(elapsed/60),s=elapsed%60;$("time").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
+function save(){const letters={};for(const[k,i]of Object.entries(inputs))if(i.value)letters[k]=i.value;store.set("p:"+pid,{letters,hints,elapsed,solved});}
+function isRight(w){return cells(w).every((i,k)=>i.value===w.answer[k]);}
+function updateDone(){
+  let n=0;
+  for(const w of all){const ok=isRight(w);if(ok)n++;
+    const li=document.querySelector(`.lists li[data-n="${w.number}"][data-d="${w.dir}"]`);
+    if(li){li.classList.toggle("done",ok);const vi=li.querySelector(".vi");vi.hidden=!ok||!w.vi;vi.textContent=ok?`${w.answer} · ${w.vi}`:"";}}
+  $("done").textContent=n+"/"+all.length;
+  if(n===all.length&&all.length&&!solved){solved=true;clearInterval(tick);tick=null;save();showWin(false);}
+}
+function showWin(old){
+  Object.entries(inputs).forEach(([k,i])=>{const[r,c]=k.split(",");if(i.value===puzzle.grid[r][c].letter)i.classList.add("ok");});
+  $("winText").textContent=`${puzzle.label}: ${all.length} từ trong ${$("time").textContent}, dùng ${hints} gợi ý.`;
+  $("win").classList.add("show");
+  if(!old){const h=store.get("hist",[]);h.unshift({label:puzzle.label,time:$("time").textContent,hints,words:all.length,at:new Date().toLocaleDateString("vi-VN")});store.set("hist",h.slice(0,12));showHist();}
+}
+function showHist(){const h=store.get("hist",[]);$("hist").innerHTML=h.length?h.map((x)=>`<li>${esc(x.at)} · ${esc(x.label)} · ${x.words} từ · ${esc(x.time)} · ${x.hints} gợi ý</li>`).join(""):"<li>Chưa giải ô nào.</li>";}
+
+/* ---------- Nút ---------- */
+$("checkBtn").onclick=()=>{
+  let wrong=0,empty=0;
+  for(const[k,i]of Object.entries(inputs)){const[r,c]=k.split(",");i.classList.remove("ok","bad");
+    if(!i.value)empty++;else if(i.value===puzzle.grid[r][c].letter)i.classList.add("ok");else{i.classList.add("bad");wrong++;}}
+  const m=$("msg");
+  m.className="msg "+(wrong?"bad":"ok");
+  m.textContent=wrong?`Có ${wrong} chữ sai (ô đỏ). Sửa lại rồi kiểm tra tiếp.`:empty?`Chưa sai chữ nào, còn ${empty} ô trống.`:"Đúng hết!";
+};
+function reveal(list){
+  if(solved)return;
+  let used=0;
+  for(const i of list){if(!i)continue;const ans=puzzle.grid[i.dataset.r][i.dataset.c].letter;if(i.value!==ans){i.value=ans;i.classList.remove("bad");i.classList.add("shown");used++;}}
+  if(used){hints+=used;$("hints").textContent=hints;startClock();save();updateDone();}
+}
+$("hintBtn").onclick=()=>{if(!cur){$("msg").className="msg";$("msg").textContent="Chạm vào một ô trước rồi bấm Gợi ý.";return;}reveal([cur]);cur.focus();};
+$("wordBtn").onclick=()=>{const w=curWord();if(!w){$("msg").className="msg";$("msg").textContent="Chạm vào một từ trước rồi bấm Hiện cả từ.";return;}reveal(cells(w));};
+$("clearBtn").onclick=()=>{store.set("p:"+pid,null);render();};
+$("newBtn").onclick=()=>{
+  if(topic==="today"){topic="mix";store.set("topic",topic);}
+  newPuzzle(topic,(Date.now()^Math.floor(Math.random()*1e9))>>>0);
+};
+$("customBtn").onclick=()=>{
+  const words=$("customText").value.split("\n").map((l)=>l.trim()).filter(Boolean).map((l)=>{const[answer,clue,vi]=l.split("|").map((s)=>(s||"").trim());return{answer,clue:clue||"(không có gợi ý)",vi};});
+  try{store.set("customText",$("customText").value);topic="custom";newPuzzle("custom",hash($("customText").value).length*7919+words.length,words);
+    if(puzzle.skipped.length){$("msg").className="msg bad";$("msg").textContent="Không xếp được: "+puzzle.skipped.map((w)=>w.answer).join(", ")+" (không có chữ chung với các từ khác).";}
+    window.scrollTo({top:0,behavior:"smooth"});}
+  catch(e){$("msg").className="msg bad";$("msg").textContent=e.message;}
+};
+
+/* ---------- Chủ đề ---------- */
+const chips=[["today","Ô chữ hôm nay"],...Object.entries(TOPICS).map(([k,t])=>[k,t.name]),["mix","Trộn tất cả"]];
+$("topics").innerHTML=chips.map(([k,n])=>`<button type="button" class="chip${k==="today"?" today":""}" data-k="${k}" aria-pressed="false">${n}</button>`).join("");
+$("topics").addEventListener("click",(e)=>{const b=e.target.closest(".chip");if(!b)return;topic=b.dataset.k;store.set("topic",topic);
+  newPuzzle(topic,topic==="today"?todayKey:(Date.now()^Math.floor(Math.random()*1e9))>>>0);});
+window.addEventListener("resize",()=>{if(puzzle)fitCell();});
+
+/* ---------- Mở trang: tiếp tục ô đang làm, hoặc ô hôm nay ---------- */
+$("customText").value=store.get("customText","");
+showHist();
+const last=store.get("last",null);
+try{
+  if(last&&last.kind==="today"&&last.seed!==todayKey)newPuzzle("today",todayKey);
+  else if(last&&last.kind==="custom"&&last.custom){topic="custom";newPuzzle("custom",last.seed,last.custom);}
+  else if(last&&(TOPICS[last.kind]||last.kind==="mix"||last.kind==="today")){topic=last.kind;newPuzzle(last.kind,last.seed);}
+  else{topic="today";newPuzzle("today",todayKey);}
+}catch{topic="today";newPuzzle("today",todayKey);}
+</script>
+</body>
+</html>
